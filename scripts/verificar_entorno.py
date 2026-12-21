@@ -352,6 +352,7 @@ def _java_requerido_por_jar(jar: str) -> int | None:
     class file del ``.class`` (bytes 6-7, big-endian): Java = major - 44.
     """
     import zipfile
+    import zlib
 
     try:
         with zipfile.ZipFile(jar) as z:
@@ -359,7 +360,9 @@ def _java_requerido_por_jar(jar: str) -> int | None:
             mm = re.search(r"^Main-Class:\s*(\S+)", manifest, re.MULTILINE)
             main = mm.group(1) if mm else "app.freerouting.Freerouting"
             data = z.read(main.replace(".", "/") + ".class")
-    except (OSError, KeyError, zipfile.BadZipFile):
+    # Un jar dañado o raro (DEFLATE corrupto, zip cifrado, truncado) no debe
+    # abortar la Fase 0: queda como "no determinable" y el check emite un WARN.
+    except (OSError, KeyError, EOFError, RuntimeError, zipfile.BadZipFile, zlib.error):
         return None
     if len(data) < 8 or data[:4] != b"\xca\xfe\xba\xbe":
         return None

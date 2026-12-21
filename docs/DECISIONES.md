@@ -912,17 +912,20 @@ detallada vigente en `docs/proceso/FLUJO-HIBRIDO-MULTIAGENTE-v2.md`.
 Decisión de Gato. Las reparaciones de `MAJOR`/`BLOCKER` siguen dentro del
 objetivo y del alcance mientras quede presupuesto, y Codex revisa cada delta
 (`AGENTS.md` §6, §9). Push, PR y merge pasan de prohibidos a requerir
-autorización explícita. La configuración distingue dos niveles. La lista
-completa y vigente está en `opencode.jsonc` (criterio D19 de
-Herramientas_de_entorno); este resumen no es exhaustivo:
+autorización explícita. La configuración distingue dos niveles. Las reglas
+versionadas del proyecto están en `opencode.jsonc` (criterio D19 de
+Herramientas_de_entorno). La capa local que genera `entorno aplicar`
+(`.opencode/opencode.jsonc`) suma otras, como la confirmación de
+`git branch -D`. Este resumen no es exhaustivo:
 
 - **Vetos** (`policies`, nunca preguntan): lo irreversible de git (`reset
   --hard`, `checkout --`, `restore`, `clean`, `stash drop`/`clear`, push
   forzado, `add -A`, `commit -a`…) y los comandos de shell que nombran archivos
   de credenciales.
 - **Confirmación** (`ask`): publicar e integrar (push, `git merge`, `gh pr
-  merge`, merge por la API de GitHub), borrado recursivo, cambios de
-  dependencias (agregar, quitar o sincronizar con uv o pip), la edición fuera
+  merge`, merge por la API de GitHub), borrado recursivo, los comandos de
+  dependencias `uv add`, `uv remove`, `pip install`, `pip3 install` y
+  `pip sync` (no `uv sync` ni `pip uninstall`), la edición fuera
   del repositorio salvo `/tmp`, y la edición de los archivos que protegen F1,
   F2, F3 y F5, de `CLAUDE.md`, de `AGENTS.md`, de `docs/proceso/` y de la
   configuración de agentes.

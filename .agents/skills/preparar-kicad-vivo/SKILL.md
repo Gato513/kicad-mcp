@@ -45,14 +45,25 @@ su cuenta.
 - [ ] **Verificar el Java que realmente usa el router.**
       `bridge/autoroute.py::_resolve_java_exe` lo resuelve en este orden:
       argumento explícito, después `KICAD_MCP_JAVA_EXE` (si no está vacía) y
-      por último el `java` del PATH. `verificar_entorno.py` solo mira el PATH,
-      así que hay que comprobarlo con la misma prioridad:
-      `"${KICAD_MCP_JAVA_EXE:-java}" -version`. Freerouting ≥ 2.2.3 necesita
-      JDK ≥ 25. En la sesión 52, `KICAD_MCP_JAVA_EXE` apuntaba a un JDK ya
-      desinstalado.
+      por último el `java` del PATH. `verificar_entorno.py` lo controla con la
+      misma prioridad y con la versión que pide el jar (≥ 25 para Freerouting
+      ≥ 2.2.3): basta con que el check "Autorouting: java" dé OK. A mano:
+      `"${KICAD_MCP_JAVA_EXE:-java}" -version`. En la sesión 52,
+      `KICAD_MCP_JAVA_EXE` apuntaba a un JDK ya desinstalado.
+- [ ] En esta máquina, el JAR y el JDK están exportados en `~/.zshenv`. Los
+      toman las terminales, los comandos del agente y el MCP `kicad-mcp`.
 - [ ] `pcbnew` importable en el Python **del sistema** (no el del venv):
       `/usr/bin/python3 -c "import pcbnew"`, o el binario de
       `KICAD_MCP_SYSTEM_PYTHON`.
+- [ ] **Para comparar ajustes de Freerouting** (por ejemplo, hilos): fijá el
+      JAR, la JVM y el DSN, y usá una copia de la configuración por corrida.
+      Medí por separado el primer pase y la optimización: en 2.4.1, `-mt`
+      define el pool de hilos de la **optimización** (`--help` del jar), no del
+      primer pase. Hoy `autoroute.py` solo pasa `-mp`, y
+      `~/.config/freerouting/freerouting.json` tiene el optimizador en
+      `max_threads: 1`. Repetí cada variante (la variabilidad de F-D6-01 es
+      real) y registrá tiempo, incompletes por pass y DRC de KiCad después de
+      importar, rellenar y guardar.
 - [ ] En boards grandes, contar con tiempos largos: HackRF One no completa en
       3600 s. El progreso por pass queda en
       `<proyecto>/.kicad-mcp/autoroute/freerouting.log`.

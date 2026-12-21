@@ -20,6 +20,12 @@ here for clarity, not because Apache 2.0 requires it for all of them.
 | `pydantic` | MIT | Regular pip dependency. |
 | `protobuf` (transitive, via `kicad-python`) | BSD-3-Clause | Transitive dependency, unmodified. |
 
+## Development tooling bundled under other licenses
+
+| Component | License | How it is used |
+|---|---|---|
+| `.agents/skills/sharp-edges/` (from [trailofbits/skills](https://github.com/trailofbits/skills), commit `b9b8814`) | CC BY-SA 4.0 | Agent skill (Markdown instructions) used during development to review error-prone API designs. Not part of the runtime. Copied with attribution and its full license text; provenance and changes are in its `PROCEDENCIA.md`. |
+
 ## Why this doesn't create a licensing conflict
 
 Apache 2.0 code invoking GPL/LGPL programs as **separate processes**

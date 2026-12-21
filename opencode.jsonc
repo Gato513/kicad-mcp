@@ -6,6 +6,23 @@
   // línea, OpenCode no carga las fronteras F1–F5, la Fase 0 ni la DoD.
   "instructions": ["CLAUDE.md"],
 
+  // El propio servidor kicad-mcp, para que el agente haga dogfooding.
+  // Apagado por defecto: sus 32 tools consumen contexto. Para usarlo, conectalo
+  // desde /mcps con KiCad abierto (API server habilitado). `zsh -c` lee
+  // ~/.zshenv: de ahí salen KICAD_MCP_FREEROUTING_JAR, KICAD_MCP_JAVA_EXE y
+  // KICAD_MCP_PROJECT (el board de trabajo; sin él, health avisa
+  // PROJECT_NOT_CONFIGURED). Ver .agents/skills/preparar-kicad-vivo.
+  "mcp": {
+    "servers": {
+      "kicad-mcp": {
+        "type": "local",
+        "command": ["zsh", "-c", "exec uv run kicad-mcp"],
+        "environment": { "KICAD_API_SOCKET": "ipc:///tmp/kicad/api.sock" },
+        "disabled": true
+      }
+    }
+  },
+
   // Permisos (https://opencode.ai/docs/permissions/, gana la ÚLTIMA regla que
   // coincide). Base PERMISIVA, la de V2: lo que no figura acá corre sin
   // preguntar. Criterio (Herramientas_de_entorno, D19): «si el agente se

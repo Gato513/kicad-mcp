@@ -1109,6 +1109,44 @@ Nice-to-have, para después de convergencia de Fase 3 (Fase 4).
   strings; el llamador puede aceptar todos). Prioridad post-Fase 3, no
   bloqueante.
 
+## Entorno de agentes — candidatos evaluados, no adoptados (2026-12-21)
+
+Investigación de skills y herramientas en GitHub (sesión del 2026-12-21). Se
+**adoptaron**: MCP Inspector CLI y `dmypy` (en la skill `verificar-dod`), la
+skill `sharp-edges` (copiada con licencia, ver `NOTICE`), notas de Freerouting
+`-mt` (en `preparar-kicad-vivo`) y el test de paridad
+`tests/test_tool_catalog_parity.py`. Quedan para re-evaluar con un disparador
+concreto:
+
+- **`/revisar` (revisor en sesión de base-agente) como filtro previo a `/codex`.**
+  Disparador: medir en 2–3 ciclos si baja los minutos y las rondas hasta el
+  veredicto de Codex (hoy son 5–10 min por ronda y hubo hasta 6 rondas por
+  unidad).
+- **Simplificar `AGENTS.md` (~400 líneas, con el bloque base-agente).** Gran
+  parte de §5–§15 repite `FLUJO-HIBRIDO-MULTIAGENTE-v2.md` y se carga en cada
+  sesión. Es un cambio normativo y lo decide Gato. Referencia: Gloaguen et al.
+  (citado en D18 de Herramientas_de_entorno), donde estos archivos suben el
+  costo entre 20 y 23 % sin mejorar la resolución.
+- **Evals de selección de tools** (Promptfoo, MIT, o la guía de evaluación de
+  `anthropics/skills/mcp-builder`, Apache-2.0): medir si un modelo elige bien
+  entre snapshot y delta, o entre consulta local y global, con fixtures
+  sintéticos. Tiene costo de modelo y variabilidad.
+- **Comparar con otros MCP de KiCad** (`mixelpixx/KiCAD-MCP-Server`,
+  `lamaalrajih/kicad-mcp`, MIT): superficie, tamaño de respuestas y flujos
+  ERC/DRC/BOM sobre una copia del mismo fixture. Insumo para el release, sin
+  registrarlos en la sesión (duplican tools).
+- **`pytest-xdist` / `pytest-testmon`** (F5, dependencias nuevas): solo si
+  `pytest --durations=20` muestra que la suite offline es un cuello (hoy tarda
+  ~45 s). Hay que aislar los tests que tocan IPC.
+- **`systematic-debugging` (obra/superpowers, MIT):** referencia para aislar
+  IPC → DSN → JVM → SES → refill. No se copia entera porque sus reglas rígidas
+  se superponen con D18.
+
+Descartados con motivo: TDD y verification-before-completion de Superpowers
+(ya cubiertos por el modo A y `verificar-dod`), webapp-testing (no aplica a
+`pcbnew`), kiutils (F5, desactualizado), Oh My OpenAgent (licencia restrictiva,
+duplica orquestación), Basic Memory (sin evidencia frente a engram).
+
 ## Higiene menor (sin severidad, cuando haya tiempo)
 
 - ~~Fixture `tests/fixtures/despertador-routed/` puede haber quedado stale

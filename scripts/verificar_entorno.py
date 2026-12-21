@@ -348,36 +348,47 @@ def check_autoroute() -> None:
 
     WARN-level: no bloquean sesiones que no rutean. Con los tres OK, imprime
     "flujo de autorouting disponible". Requisitos de SISTEMA (no de pyproject):
-    Java ≥17, jar en ``KICAD_MCP_FREEROUTING_JAR``, ``pcbnew`` en el python del
-    SISTEMA.
+    el Java EFECTIVO (``KICAD_MCP_JAVA_EXE`` o, si no está, el ``java`` del PATH,
+    mismo orden que ``bridge/autoroute._resolve_java_exe``) con la versión que
+    pide el jar (≥25 para Freerouting ≥2.2.3, sesión 49; ≥17 para los
+    anteriores), jar en ``KICAD_MCP_FREEROUTING_JAR``, ``pcbnew`` en el python
+    del SISTEMA.
     """
     before = len(RESULTS)
 
-    # (a) java -version ≥ 17 (java escribe la versión a stderr).
-    code, out, err = run(["java", "-version"])
+    # Versión mínima de Java según el jar (class file 69 = Java 25 desde 2.2.3).
+    jar = os.environ.get("KICAD_MCP_FREEROUTING_JAR")
+    mj = re.search(r"(\d+)\.(\d+)\.(\d+)", Path(jar).name) if jar else None
+    jar_version = tuple(int(x) for x in mj.groups()) if mj else None
+    min_java = 25 if jar_version is not None and jar_version >= (2, 2, 3) else 17
+
+    # (a) java -version del ejecutable efectivo (java escribe la versión a stderr).
+    java_exe = os.environ.get("KICAD_MCP_JAVA_EXE") or "java"
+    origen = "KICAD_MCP_JAVA_EXE" if java_exe != "java" else "PATH"
+    code, out, err = run([java_exe, "-version"])
     if code != 0:
         add(
             "WARN",
             "Autorouting: java",
-            "java no está en PATH",
-            "El humano: instalar Java ≥17 (en Arch: `sudo pacman -S jre-openjdk`) "
-            "si vas a rutear con route_board",
+            f"{java_exe} no ejecuta (origen: {origen})",
+            f"El humano: instalar un JDK ≥{min_java} (en Arch: `sudo pacman -S "
+            "jre-openjdk`) y/o apuntar KICAD_MCP_JAVA_EXE a su bin/java",
         )
     else:
         m = re.search(r'version "?(\d+)', out + " " + err)
         major = int(m.group(1)) if m else 0
-        if major >= 17:
-            add("OK", "Autorouting: java", f"java {major} (≥17)")
+        if major >= min_java:
+            add("OK", "Autorouting: java", f"java {major} (≥{min_java}, origen: {origen})")
         else:
             add(
                 "WARN",
                 "Autorouting: java",
-                f"java {major} < 17",
-                "El humano: actualizar Java a ≥17 para Freerouting",
+                f"java {major} < {min_java} (origen: {origen})",
+                f"El humano: apuntar KICAD_MCP_JAVA_EXE a un JDK ≥{min_java} "
+                "(lo pide el jar de Freerouting elegido)",
             )
 
     # (b) jar de freerouting existente.
-    jar = os.environ.get("KICAD_MCP_FREEROUTING_JAR")
     if not jar:
         add(
             "WARN",

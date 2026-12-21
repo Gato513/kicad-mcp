@@ -500,7 +500,9 @@ def test_autoroute_passes_max_passes_flag(tmp_path: Path, jar: str) -> None:
     autoroute.run_autoroute(
         _src(tmp_path), tmp_path / "work", runner=_Capture(), jar_path=jar, max_passes=100
     )
-    java_args = next(a for a in seen if a[0] == "java")
+    # La invocación de Freerouting se reconoce por "-jar", igual que _FakeRunner:
+    # args[0] depende de KICAD_MCP_JAVA_EXE en el entorno de quien corre la suite.
+    java_args = next(a for a in seen if "-jar" in a)
     assert "-mp" in java_args and java_args[java_args.index("-mp") + 1] == "100"
 
 

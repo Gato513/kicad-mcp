@@ -20,6 +20,12 @@ uv run mypy src/
 uv run pytest -m "not integration and not integration_gui and not integration_gui_slow"
 ```
 
+- La suite offline incluye `tests/test_tool_catalog_parity.py`, que compara las
+  tools expuestas con las filas de `docs/specs/tool-catalog.md`. Si falla,
+  falta actualizar el catálogo en el mismo commit (DoD 3).
+- **Para iterar más rápido (no reemplaza los controles de arriba):**
+  `uv run --no-sync dmypy run -- src/` mantiene mypy en caliente entre
+  corridas (`dmypy stop` al terminar). Para cerrar, `uv run mypy src/`.
 - La CI corre con `uv sync --frozen` sobre Python 3.11. Si falla algo
   localmente que en la CI no fallaría (o al revés), decilo; no lo tapes.
 - `ruff check --fix` y `ruff format` solo se aplican sobre archivos de la
@@ -48,7 +54,10 @@ mockea el bridge para que pase: se declara "no corrido" con el motivo, como en
 ## 3. Chequeos de contrato
 
 - ¿Se agregó o cambió una tool? `docs/specs/tool-catalog.md` se actualiza en el
-  mismo commit. Los códigos existentes no se renombran (F3).
+  mismo commit. Los códigos existentes no se renombran (F3). Smoke del
+  ejecutable real por stdio (handshake + `tools/list`, sin KiCad):
+  `npx -y @modelcontextprotocol/inspector@2.20.0 --cli uv run --no-sync kicad-mcp -- --method tools/list`.
+  Con `--method tools/call --tool-name health` se prueba una llamada.
 - ¿Se introdujo o modificó un contrato arquitectónico? Hace falta un ADR en
   `docs/adr/`, citado desde el código. El criterio es la naturaleza del cambio,
   no su tamaño.

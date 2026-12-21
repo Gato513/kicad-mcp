@@ -48,8 +48,12 @@ Dos capas. Para preparar una máquina nueva: `entorno aplicar` (requiere la CLI
 | `.opencode/commands/fase-0.md` | `/fase-0`: verificación de entorno obligatoria al iniciar sesión |
 | `.opencode/commands/codex.md` | `/codex`: revisión independiente con Codex de la unidad exacta (relevo completo, por defecto) |
 | `.opencode/commands/cierre.md` | `/cierre`: DoD, reporte, BACKLOG, `/codex`, entrega y handoff §13 |
-| `.agents/skills/verificar-dod/` | Skill: los controles de la Definition of Done, iguales a la CI |
-| `.agents/skills/preparar-kicad-vivo/` | Skill: checklist para corridas contra KiCad vivo, Freerouting y el JDK |
+| `.agents/skills/verificar-dod/` | Skill: los controles de la Definition of Done, iguales a la CI, más el smoke del servidor con MCP Inspector y `dmypy` para iterar |
+| `.agents/skills/preparar-kicad-vivo/` | Skill: checklist para corridas contra KiCad vivo, Freerouting (incluido cómo comparar ajustes) y el JDK |
+| `.agents/skills/sharp-edges/` | Skill de Trail of Bits (CC BY-SA 4.0, ver `NOTICE`): revisar APIs y configuraciones propensas a errores |
+| MCP `kicad-mcp` en `opencode.jsonc` | El propio servidor, apagado por defecto; se conecta en `/mcps` para hacer dogfooding con KiCad abierto |
+| `.agentes/s53-*.md` | Entrega de la sesión 53 (rendimiento de Freerouting), en estado propuesta |
+| `tests/test_tool_catalog_parity.py` | Control de la CI: las tools expuestas coinciden con `tool-catalog.md` |
 
 ## Documentos activos (conocimiento vigente)
 

@@ -18,6 +18,6 @@ Ejecutá la Fase 0 de `CLAUDE.md` §"Comandos":
 4. Mostrá rama actual, base y estado dirty (`git status -sb`), separando el
    estado dirty previo de lo que vaya a producir esta sesión (`AGENTS.md` §12).
 5. Si la tarea va a tocar KiCad vivo o Freerouting, cargá la skill
-   `preparar-kicad-vivo`: el script no verifica el `KICAD_MCP_JAVA_EXE` efectivo.
+   `preparar-kicad-vivo` (proyecto de prueba, socket y orden de corrida).
 
 Contexto adicional del usuario (puede estar vacío): $ARGUMENTS

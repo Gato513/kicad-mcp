@@ -33,7 +33,13 @@ uv run pytest -m "not integration and not integration_gui and not integration_gu
 |---|---|---|
 | `bridge/` o cualquier tool que habla con KiCad | `uv run pytest -m integration` | KiCad abierto (ver skill `preparar-kicad-vivo`) |
 | `route_board`, `fill_zones`, `add_zone`, zonas o keepouts | el test `integration_gui_slow` de regresión correspondiente: **es gate del merge** | KiCad GUI + Freerouting |
-| Solo docs | nada más | — |
+| Solo docs, o solo comentarios y docstrings (aunque estén en un `.py` de `bridge/` o de `route_board`) | nada más | — |
+
+La tabla mira **qué comportamiento cambió**, no en qué archivo cayó el cambio:
+la DoD exige las pruebas de integración que correspondan a la tool tocada
+(`CLAUDE.md` §"Definition of Done" punto 2). Si la diferencia en un `.py` no
+altera código ejecutable, declaralo en el reporte ("solo comentarios") y no
+corras el gate con KiCad.
 
 Si el requisito no está disponible (KiCad cerrado, sin JAR), **no** se
 mockea el bridge para que pase: se declara "no corrido" con el motivo, como en

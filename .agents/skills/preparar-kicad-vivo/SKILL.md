@@ -42,11 +42,14 @@ su cuenta.
 - [ ] `KICAD_MCP_FREEROUTING_JAR` apunta a un JAR existente. Versión mínima
       recomendada: 2.2.3, porque 2.1.0 entra en crash-loop en boards grandes;
       hoy se usa 2.4.1.
-- [ ] **El Java efectivo es el de `KICAD_MCP_JAVA_EXE`**, no el del PATH.
-      `verificar_entorno.py` solo mira el `java` del PATH, así que hay que
-      verificarlo a mano:
-      `"$KICAD_MCP_JAVA_EXE" -version`. Freerouting ≥ 2.2.3 necesita JDK ≥ 25.
-      En la sesión 52 esta variable apuntaba a un JDK ya desinstalado.
+- [ ] **Verificar el Java que realmente usa el router.**
+      `bridge/autoroute.py::_resolve_java_exe` lo resuelve en este orden:
+      argumento explícito, después `KICAD_MCP_JAVA_EXE` (si no está vacía) y
+      por último el `java` del PATH. `verificar_entorno.py` solo mira el PATH,
+      así que hay que comprobarlo con la misma prioridad:
+      `"${KICAD_MCP_JAVA_EXE:-java}" -version`. Freerouting ≥ 2.2.3 necesita
+      JDK ≥ 25. En la sesión 52, `KICAD_MCP_JAVA_EXE` apuntaba a un JDK ya
+      desinstalado.
 - [ ] `pcbnew` importable en el Python **del sistema** (no el del venv):
       `/usr/bin/python3 -c "import pcbnew"`, o el binario de
       `KICAD_MCP_SYSTEM_PYTHON`.

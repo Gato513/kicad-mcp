@@ -604,7 +604,7 @@ real de 24 días calendario (163 commits, ~34 unidades de trabajo numeradas,
 ~45 ramas según el inventario usado en la retrospectiva original — el número
 histórico exacto no puede reconstruirse con fiabilidad a partir de las refs
 actuales), documentada en
-`docs/analisis/retrospectiva-metodologica-2026-08.md`. Cada principio,
+`docs/historico/analisis/retrospectiva-metodologica-2026-08.md`. Cada principio,
 antipatrón y fase de este documento tiene su evidencia de origen — qué
 ocurrió, qué costó, qué habría cambiado el resultado — desarrollada con
 detalle en ese análisis. Este anexo es la única sección de todo el manual que

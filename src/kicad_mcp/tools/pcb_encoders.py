@@ -1,7 +1,7 @@
 """Encoders ad-hoc de ``tools/pcb.py`` (DT1 slice 1, sesión 41).
 
 Extracción mecánica del cluster de encoders desde ``tools/pcb.py``
-(``docs/analisis/40-dt1-caracterizacion.md`` §10): cero cambio de
+(``docs/historico/analisis/40-dt1-caracterizacion.md`` §10): cero cambio de
 comportamiento, formatos byte-exactos preservados (goldens
 ``tests/golden/004_pcb_tracks_canarios``, ``005_pcb_zones_canarios``,
 ``006_pcb_component_detail_canarios``).

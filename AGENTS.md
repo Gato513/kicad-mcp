@@ -266,7 +266,7 @@ cada ciclo; no se institucionalizan en este archivo.
 - Gates G1–G5: `docs/adr/0003-gates-de-autonomia.md`.
 - Ejecutor Claude Code: `CLAUDE.md`.
 - Decisiones de proceso y método: `docs/DECISIONES.md`.
-- Estado y prioridades: `docs/BACKLOG.md`, `hoja-de-ruta-v5.md`.
+- Estado y prioridades: `docs/BACKLOG.md`, `docs/ROADMAP.md`.
 - Evidencia histórica: `docs/historico/`.
 - Mapa documental: `docs/INDEX.md`.
 

@@ -1,7 +1,7 @@
 """Tests unitarios directos del cluster de geometría pura (DT1 slice 2, sesión 42).
 
 Mitigación del riesgo S4 declarado en
-``docs/analisis/42-dt1-slice2-caracterizacion.md`` §6: ninguna de las 13
+``docs/historico/analisis/42-dt1-slice2-caracterizacion.md`` §6: ninguna de las 13
 funciones de ``tools/pcb_geometry.py`` tenía un test que la nombrara antes
 de esta sesión — se ejercitaban solo indirectamente vía las tools que las
 consumen (``add_track``, ``get_tracks``, ``delete_tracks_bulk``,

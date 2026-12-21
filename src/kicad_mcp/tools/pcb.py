@@ -69,7 +69,7 @@ from .pcb_encoders import _zone_is_axis_aligned_rect as _zone_is_axis_aligned_re
 from .pcb_encoders import _zones_filter_desc as _zones_filter_desc
 
 # Sesión 42 (DT1 slice 2): el cluster de geometría pura vive en
-# pcb_geometry.py (docs/analisis/42-dt1-slice2-caracterizacion.md §4). Mismo
+# pcb_geometry.py (docs/historico/analisis/42-dt1-slice2-caracterizacion.md §4). Mismo
 # criterio de re-export explícito con alias redundante que el Slice 1: ningún
 # consumidor externo conocido las importa por nombre hoy (§7 de la
 # caracterización) — es defensivo, por simetría, no load-bearing.

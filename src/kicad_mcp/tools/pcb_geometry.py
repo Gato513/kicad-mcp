@@ -1,7 +1,7 @@
 """Geometría pura de ``tools/pcb.py`` (DT1 slice 2, sesión 42).
 
 Extracción mecánica del cluster de geometría desde ``tools/pcb.py``
-(``docs/analisis/42-dt1-slice2-caracterizacion.md`` §4/§10): cero cambio de
+(``docs/historico/analisis/42-dt1-slice2-caracterizacion.md`` §4/§10): cero cambio de
 comportamiento, mismo criterio de cero I/O y cero acoplamiento *funcional*
 hacia ``bridge``/errores/mcp/audit que motivó la selección de este cluster
 (§5, gates S1/S8). El único vínculo con ``bridge`` es el import de tipos de

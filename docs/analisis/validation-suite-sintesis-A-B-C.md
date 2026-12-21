@@ -2,7 +2,7 @@
 
 **Fuente:** sesiones 31→31b→31c (Nivel A, `anavi-dev-mic`), 32 (Nivel B,
 `anavi-macro-pad-12`), 33 (Nivel C, `hackrf-one`). Cierra la trilogía
-prevista en `hoja-de-ruta-v5.md` y aporta los 3 puntos de evidencia que
+prevista en la hoja de ruta v5 (`docs/ROADMAP.md`) y aporta los 3 puntos de evidencia que
 `docs/DECISIONES.md` §D-30.3 declaró como condición para revisar los
 umbrales (±30% tracks / ±20% vías / ±25% cobre / DRC 0 nuevos
 eléctricos+estructurales).

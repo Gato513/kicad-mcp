@@ -77,5 +77,5 @@ DoD — <unidad: commit o rango>
 - catálogo/ADR/F1–F5: <ok | detalle>
 ```
 
-Después, si corresponde, recordar la auditoría de Codex según los
-disparadores de `AGENTS.md` §6 ("Recordatorio de auditoría").
+Después, la unidad pasa por `/codex`, salvo los casos de "no corresponde" de
+`AGENTS.md` §6 ("Recordatorio de auditoría").

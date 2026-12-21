@@ -1,244 +1,164 @@
 # AGENTS.md — coordinación multiagente de kicad-mcp
 
-Este archivo gobierna la coordinación multiagente: autoridad, roles,
-independencia, ciclos de objetivo, handoffs e integración. No gobierna la
-arquitectura del producto, KiCad, specs, ADR técnicos, backlog ni roadmap.
+Gobierna autoridad, roles, independencia y ciclos de trabajo entre agentes. No
+gobierna el producto: comandos, fronteras F1–F5 y Definition of Done están en
+`CLAUDE.md`; el detalle operativo de este contrato, en
+`docs/proceso/FLUJO-HIBRIDO-MULTIAGENTE-v2.md`. La numeración §1–§16 es
+estable porque otros documentos la citan.
 
 ## 1. Jerarquía técnica
 
-La coordinación nunca anula specs, ADR, fronteras F1–F5 ni gates G1–G5. Ante
-conflicto prevalece la autoridad técnica específica. Ningún prompt puede
-rebajarla o reinterpretarla.
+La coordinación nunca anula specs, ADR, fronteras F1–F5
+(`docs/adr/0000-fronteras-inviolables.md`) ni gates G1–G5
+(`docs/adr/0003-gates-de-autonomia.md`). Ante conflicto prevalece la autoridad
+técnica específica; ningún prompt puede rebajarla.
 
 ## 2. Roles institucionales
 
-| Rol | Función |
-|---|---|
-| Autoridad | Fija objetivo, alcance, excepciones, publicación, push, PR y merge. |
-| Arquitecto | Propone una unidad completa, estrategia, aceptación, riesgo y ramas preautorizadas. |
-| Auditor previo | Audita premisas y alcance una vez; entrega una orden reconciliada ejecutable. |
-| Escritor | Investiga, implementa, prueba y documenta la unidad autorizada. |
-| Revisor independiente | Inspecciona la unidad exacta terminada y emite veredicto. |
-| Verificador mecánico | Comprueba propiedades automatizables. |
+| Rol | Función | Agente habitual |
+|---|---|---|
+| Autoridad | Fija objetivo, alcance, excepciones, publicación, push, PR y merge | Gato |
+| Arquitecto | Propone la unidad completa: estrategia, aceptación, riesgo y ramas preautorizadas | Claude Chat |
+| Auditor previo | Audita premisas y alcance una sola vez y entrega la orden reconciliada | ChatGPT |
+| Escritor | Investiga, implementa, prueba y documenta la unidad autorizada | Claude en OpenCode (o Claude Code) |
+| Revisor independiente | Inspecciona la unidad exacta terminada, sin modificarla, y emite veredicto | Codex (`/codex`) |
+| Verificador mecánico | Comprueba lo automatizable; no decide intención, arquitectura ni adecuación semántica | GitHub Actions y tests |
 
-### Mapeo operativo normal
-
-| Rol | Agente |
-|---|---|
-| Autoridad | Gato |
-| Arquitecto | Claude Chat |
-| Auditor previo | ChatGPT |
-| Escritor / ejecutor | Claude Code |
-| Revisor independiente | Codex |
-| Verificador mecánico | GitHub Actions / tests |
-
-Una orden puede reasignar un rol para una unidad concreta si lo declara
-expresamente. Quien escribe una unidad no puede revisarla de forma
+Una orden puede reasignar un rol para una unidad concreta si lo declara. Una
+delegación de Gato es explícita y acotada, y no desactiva controles técnicos.
+Ningún rol absorbe a otro: el arquitecto no pasa a ser escritor ni aprueba su
+propia propuesta; el auditor previo puede criticar la arquitectura, pero no
+reemplaza al arquitecto, y su reconciliación no cuenta como revisión
 independiente.
-
-Notas por rol:
-
-- Una delegación de la autoridad es explícita y acotada; no transfiere la
-  autoridad institucional ni desactiva controles técnicos.
-- El arquitecto no se convierte automáticamente en escritor ni en aprobador
-  independiente.
-- El auditor previo puede aportar crítica arquitectónica, pero no sustituye al
-  arquitecto principal. Su reconciliación tampoco cuenta como revisión
-  independiente si no inspeccionó la unidad exacta terminada.
-- El revisor independiente trabaja en modo read-only sobre la unidad revisada
-  y emite `APROBAR`, `APROBAR_CON_CAMBIOS` o `BLOQUEAR`.
-- El verificador mecánico no decide intención, arquitectura ni adecuación
-  semántica.
 
 ## 3. Autoridad humana reservada
 
-Gato conserva, salvo delegación explícita y acotada, autoridad sobre:
+Salvo delegación explícita y acotada, Gato decide sobre:
 
-- objetivo y cambio de objetivo;
-- alcance y ampliación material de alcance;
-- excepciones a F1–F5;
-- acciones destructivas;
+- el objetivo y sus cambios;
+- el alcance y su ampliación material;
+- las excepciones a F1–F5;
+- las acciones destructivas;
 - publicación, push, PR y merge;
-- continuación tras presupuesto agotado.
+- seguir después de agotado el presupuesto.
 
-No necesita aprobar comandos, elecciones tácticas dentro del alcance,
-documentos temporales, `NOTE`, `MINOR` ni el paso normal entre agentes.
+No hace falta su aprobación para comandos, elecciones tácticas dentro del
+alcance, documentos temporales, `NOTE`, `MINOR` ni el paso normal entre agentes.
 
 ## 4. Escritor único e independencia por unidad
 
-Existe un solo escritor simultáneo por scope/unidad. Distintos scopes pueden
-tener escritores distintos.
-
-Quien produce o modifica una unidad integrable no puede emitir su aprobación
-independiente. El revisor debe inspeccionar la unidad exacta. Si esta cambia
-después de la revisión, la aprobación anterior deja de cubrirla.
-
-La unidad integrable puede ser un commit, una serie de commits, un diff, un
-documento o contrato versionado, u otra unidad destinada a integración.
-
-Un análisis, handoff o reporte temporal no dispara revisión recursiva salvo que
-él mismo vaya a integrarse como contenido normativo.
+Hay un solo escritor simultáneo por scope. Quien produce o modifica una unidad
+integrable (commit, rango de commits, diff o documento versionado) no puede
+aprobarla de forma independiente. La revisión cubre la unidad exacta: si cambia
+después, la aprobación anterior deja de cubrirla. Un análisis, handoff o
+reporte temporal no dispara revisión recursiva, salvo que vaya a integrarse
+como contenido normativo.
 
 ## 5. Unidad básica: ciclo de objetivo
 
-Un ciclo representa un resultado útil, no un documento ni una conversación.
-Debe iniciar con:
-
-```text
-CICLO / OBJETIVO:
-RESULTADO ESPERADO:
-ALCANCE:
-FUERA DE ALCANCE:
-CRITERIOS DE ACEPTACIÓN:
-RIESGO: R0 | R1 | R2
-PRESUPUESTO + CONDICIÓN DE ABORTO:
-```
-
-Un ciclo puede incluir investigación, implementación, tests y documentación.
-No se abren ciclos separados para brief, contrato, informe, diff o corrección
-editorial.
+Un ciclo es un resultado útil, no un documento ni una conversación. Arranca
+con objetivo, resultado esperado, alcance y fuera de alcance, criterios de
+aceptación, riesgo (§8) y presupuesto con condición de aborto (plantilla: flujo
+v2 §2). Abarca investigación, implementación, tests y documentación: no se
+abren ciclos aparte para el brief, el informe o una corrección editorial. En
+OpenCode se registra como entrega (§16).
 
 ## 6. Secuencia operativa vigente
 
-```text
-Gato fija el objetivo
-→ Claude propone una unidad completa
-→ ChatGPT audita y reconcilia una sola vez
-→ Claude Code ejecuta el alcance de punta a punta
-→ Codex revisa la unidad exacta terminada
-→ Claude cierra o propone el siguiente objetivo
-```
+Gato fija el objetivo → Claude Chat propone la unidad → ChatGPT la audita y
+reconcilia una vez → el Escritor la ejecuta de punta a punta → Codex revisa la
+unidad exacta → Claude Chat cierra o propone el siguiente objetivo.
 
-Reglas obligatorias:
+1. Una sola auditoría previa por propuesta. ChatGPT no la devuelve para
+   pulirla ni reconcilia de nuevo el ciclo, salvo que Gato lo pida por una
+   contradicción material.
+2. El Escritor investiga, elige una rama preautorizada (§7), implementa y
+   corrige sus propios fallos de tests sin pedir microautorizaciones.
+3. Codex revisa cada unidad terminada, por defecto, con `/codex`.
+4. `NOTE` y `MINOR` no abren una reparación.
+5. El Escritor repara los `MAJOR` y `BLOCKER` que caben en el objetivo y el
+   alcance, sin límite de rondas mientras quede presupuesto (§11). Codex
+   revisa cada delta.
+6. Un cambio de objetivo o de alcance, o un hallazgo que exige una decisión
+   reservada (§3), vuelve a Gato.
 
-1. Una propuesta recibe como máximo una auditoría previa de ChatGPT.
-2. ChatGPT no devuelve la misma propuesta a Claude para ciclos editoriales.
-3. Claude Code puede investigar, elegir una rama preautorizada, implementar y
-   corregir sus propios fallos de tests sin microautorizaciones.
-4. Codex realiza una revisión posterior de la unidad terminada.
-5. ChatGPT no reconcilia de nuevo el mismo ciclo salvo petición expresa de
-   Gato por una contradicción material.
-6. `NOTE` y `MINOR` no abren una reparación automática.
-7. El escritor repara los hallazgos `MAJOR` y `BLOCKER` que caben en el
-   objetivo y el alcance, sin límite de rondas mientras quede presupuesto
-   (§11); Codex revisa cada delta.
-8. Un cambio de objetivo o de alcance, o un hallazgo que exige decidir algo
-   reservado a Gato (§3), vuelve a Gato.
+### Recordatorio de auditoría
 
-El detalle operativo vive en
-`docs/proceso/FLUJO-HIBRIDO-MULTIAGENTE-v2.md`.
-
-### Recordatorio de auditoría (obligación del Escritor)
-
-La regla 4 no corre sola: Claude Code debe recordarle a Gato correr la
-auditoría de Codex (revisión simple, flujo v2 §5) antes de dar un ciclo por
-cerrado, si la unidad lo amerita y todavía no pasó por esa revisión. No la
-corre unilateralmente sin avisar — la recuerda y Gato decide, salvo que ya
-esté establecido que corre por defecto.
-
-Corresponde recordarla siempre que:
-
-| # | Disparador |
-|---|---|
-| 1 | Cualquier cambio a `src/` (código de producción), sin importar el tamaño. |
-| 2 | Un test nuevo o modificado con lógica real (no un rename, no un ajuste de import). |
-| 3 | Un documento nuevo que se vuelve contenido normativo, o un cambio sustantivo (no editorial) a uno ya existente (`docs/proceso/`, `docs/adr/`, `AGENTS.md`, `CLAUDE.md`). |
-| 4 | Cierre de un ítem `P0`/`P1`/`P2` de `docs/BACKLOG.md` con un fix real de código. |
-| 5 | Cambios a `docs/specs/tool-catalog.md`, códigos de error, o cualquier superficie que F3 protege. |
-| 6 | Un plan de riesgo `R2` (§8) a punto de aprobarse, ANTES de implementar — no sólo auditar el resultado. Cuando ChatGPT (Auditor previo) no está disponible en el ciclo, esto reasigna a Codex la auditoría previa de la regla 1 para esa unidad concreta, declarándolo expresamente (reasignación permitida por §2); sigue contando como la única auditoría previa que la regla 1 permite, no una adicional. |
-
-No corresponde (alcanza con muestreo, flujo v2 §8): exploración read-only,
-reportes de sesión, cierres de una línea en el BACKLOG, typos, o una unidad
-que ya recibió la revisión posterior de Codex (§6 regla 4) sin cambios
-posteriores.
+La revisión de Codex se omite solo en lo que **no corresponde**: exploración
+read-only, reportes de sesión, cierres de una línea en el BACKLOG, typos, o una
+unidad que ya revisó Codex y no cambió. Estos disparadores nunca se omiten:
+cambios en `src/`; tests nuevos o modificados con lógica real; contenido
+normativo nuevo, o un cambio sustantivo en `docs/proceso/`, `docs/adr/`,
+`AGENTS.md` o `CLAUDE.md`; el cierre de un ítem P0–P2 del BACKLOG con un fix de
+código; la superficie que protege F3 (`docs/specs/tool-catalog.md`, códigos de
+error). Un plan `R2` pasa además por auditoría previa **antes** de
+implementarse. Si ChatGPT no está disponible, la hace Codex, declarándolo
+(reasignación de §2); sigue siendo la única auditoría previa del ciclo.
 
 ## 7. Ramas preautorizadas
 
-Si hay incertidumbre técnica, Claude puede autorizar en una misma propuesta:
-
-```text
-Si evidencia E1 confirma H1 → implementar A + pruebas TA.
-Si E1 refuta H1 y confirma H2 → implementar B + pruebas TB.
-Si no ocurre A ni B → detener con EVIDENCIA_NO_CUBIERTA.
-```
-
-ChatGPT audita las ramas una sola vez. Claude Code investiga y continúa por la
-rama respaldada. Separa investigación de implementación solo cuando cambie la
-autoridad requerida, el riesgo o no sea posible acotar ramas seguras.
+Ante incertidumbre técnica, la propuesta puede autorizar ramas: «si la
+evidencia E1 confirma H1, implementar A con las pruebas TA; si confirma H2, B
+con TB; si no ocurre ninguna, detener con `EVIDENCIA_NO_CUBIERTA`». El Escritor
+sigue la rama respaldada. Investigación e implementación se separan solo si
+cambia la autoridad requerida o el riesgo, o si no se pueden acotar ramas
+seguras.
 
 ## 8. Intensidad proporcional al riesgo
 
-| Nivel | Ejemplo | Preparación | Identidad / revisión |
+| Nivel | Ejemplo | Preparación | Identidad y revisión |
 |---|---|---|---|
-| `R0` | análisis read-only o documento temporal | tarjeta breve | ruta; sin ZIP, hash ni manifiesto |
-| `R1` | código o documentación ordinaria | orden compacta | diff/commit + tests relevantes |
+| `R0` | análisis read-only o documento temporal | tarjeta breve | ruta |
+| `R1` | código o documentación ordinaria | orden compacta | diff o commit + tests relevantes |
 | `R2` | F1–F5, API pública, seguridad, datos, release o acción destructiva | contrato acotado | unidad exacta + gates completos |
 
-Git es la identidad predeterminada. Hashes, manifiestos, ZIP y custodia solo se
-usan cuando existe un riesgo concreto que Git no resuelve. Un contrato `R2`
-describe decisiones y límites; no duplica specs ni prescribe cada comando.
+Git identifica la unidad por defecto. Hashes, manifiestos o ZIP se usan solo
+ante un riesgo concreto que Git no resuelve. Un contrato `R2` fija decisiones y
+límites; no duplica specs ni prescribe cada comando.
 
 ## 9. Hallazgos y reparaciones
 
-| Severidad | Consecuencia |
-|---|---|
-| `NOTE` | Registrar; no reabrir. |
-| `MINOR` | No bloquea; trasladar solo si aporta valor. |
-| `MAJOR` | `APROBAR_CON_CAMBIOS`; el escritor repara. |
-| `BLOCKER` | `BLOQUEAR`; el escritor repara si cabe en el alcance; si no, decide Gato. |
+| Severidad | Veredicto | Consecuencia |
+|---|---|---|
+| `NOTE` | — | Se registra; no reabre nada. |
+| `MINOR` | — | No bloquea; se traslada solo si aporta valor. |
+| `MAJOR` | `APROBAR_CON_CAMBIOS` | El Escritor repara. |
+| `BLOCKER` | `BLOQUEAR` | El Escritor repara si cabe en el alcance; si no, decide Gato. |
 
 La reparación toca solo los hallazgos enumerados, conserva el objetivo y no
-repite la auditoría previa. El revisor inspecciona cada nuevo delta y su
-efecto. Las rondas siguen mientras haya hallazgos `MAJOR`/`BLOCKER` dentro del
-alcance y quede presupuesto (§11).
+repite la auditoría previa. El revisor inspecciona cada delta y su efecto. Las
+rondas siguen mientras haya `MAJOR`/`BLOCKER` dentro del alcance y quede
+presupuesto (§11).
 
 ## 10. Estados de cierre
 
-```text
-OBJETIVO_CUMPLIDO
-OBJETIVO_CUMPLIDO_CON_DEUDA_NO_BLOQUEANTE
-OBJETIVO_NO_CUMPLIDO_POR_EVIDENCIA
-OBJETIVO_BLOQUEADO_POR_DECISION_HUMANA
-OBJETIVO_ABORTADO_POR_PRESUPUESTO
-```
+`OBJETIVO_CUMPLIDO` · `OBJETIVO_CUMPLIDO_CON_DEUDA_NO_BLOQUEANTE` ·
+`OBJETIVO_NO_CUMPLIDO_POR_EVIDENCIA` · `OBJETIVO_BLOQUEADO_POR_DECISION_HUMANA` ·
+`OBJETIVO_ABORTADO_POR_PRESUPUESTO`.
 
-Una unidad aprobada no se reabre por estilo o preferencia. Reabrir exige
-evidencia nueva y un nuevo objetivo.
-
-Vocabulario transversal:
-
-- Estado operativo: `GO`, `NO_GO`.
-- Revisión: `APROBAR`, `APROBAR_CON_CAMBIOS`, `BLOQUEAR`.
-- Severidad: `BLOCKER`, `MAJOR`, `MINOR`, `NOTE`.
-
-Formas como `APROBAR_COMMIT` no son estados distintos: la unidad exacta se
-identifica por separado del veredicto.
+Vocabulario: estado operativo `GO` / `NO_GO`; revisión `APROBAR` /
+`APROBAR_CON_CAMBIOS` / `BLOQUEAR`; severidad `BLOCKER` / `MAJOR` / `MINOR` /
+`NOTE`. No hay variantes como `APROBAR_COMMIT`: la unidad se identifica aparte
+del veredicto. Una unidad aprobada no se reabre por estilo o preferencia;
+reabrirla exige evidencia nueva y un nuevo objetivo.
 
 ## 11. Presupuesto y detenciones
 
-Arquitectura y auditoría deben consumir claramente menos esfuerzo que la
-ejecución prevista. Toda investigación declara la decisión que desbloquea, la
-evidencia mínima, el universo o tiempo máximo y el estado válido si no logra
-decidir.
-
-El escritor solo se detiene por:
-
-- cambio material de objetivo o alcance;
-- F1–F5 no autorizada;
-- acción destructiva, publicación, push, PR o merge no autorizados;
-- evidencia no cubierta por las ramas;
-- imposibilidad demostrada;
-- presupuesto agotado.
+Arquitectura y auditoría cuestan claramente menos que la ejecución. Toda
+investigación declara qué decisión desbloquea, la evidencia mínima, su tope de
+tiempo o universo, y qué estado vale si no logra decidir. El Escritor solo se
+detiene por: un cambio material de objetivo o alcance; F1–F5 sin autorización;
+una acción destructiva, publicación, push, PR o merge sin autorización;
+evidencia que ninguna rama cubre; una imposibilidad demostrada; o presupuesto
+agotado.
 
 ## 12. Estado, scope y CI
 
-Antes de producir o revisar una unidad relevante: verificar estado real, base,
-scope, productor y unidad exacta. El estado dirty previo debe distinguirse de
-los cambios de la sesión. Un hallazgo fuera de scope se registra y no se
-corrige silenciosamente.
-
-CI y revisión semántica son controles distintos. Ninguno sustituye al otro
-cuando ambos sean requeridos. La intensidad se adapta al riesgo.
+Antes de producir o revisar una unidad, se verifican el estado real, la base,
+el scope, el productor y la unidad exacta. El estado dirty previo se distingue
+de los cambios de la sesión. Un hallazgo fuera de scope se registra y no se
+corrige en silencio. CI y revisión semántica son controles distintos: ninguno
+reemplaza al otro cuando se piden los dos.
 
 ## 13. Handoff mínimo
 
@@ -252,64 +172,45 @@ HALLAZGOS + VEREDICTO:
 PENDIENTE + DESTINATARIO SIGUIENTE:
 ```
 
-Se adjunta solo lo necesario. Los artefactos históricos se referencian por
-ruta o commit; no se reempaquetan.
-
-El objetivo concreto, base y HEAD, branch, scope, archivos permitidos y
-prohibidos, tests, aceptación, estrategia de commits, hipótesis, ramas,
-delegaciones excepcionales y checkpoints pertenecen al contrato específico de
-cada ciclo; no se institucionalizan en este archivo.
+Se adjunta solo lo necesario; lo histórico se cita por ruta o commit, sin
+reempaquetarlo. Rama, archivos permitidos, tests, hipótesis y checkpoints de
+cada ciclo van en su contrato, no en este archivo.
 
 ## 14. Enlaces de autoridad primaria
 
-- Flujo operativo: `docs/proceso/FLUJO-HIBRIDO-MULTIAGENTE-v2.md`.
-- Revisión doble opcional (excepción §13 del flujo): `docs/proceso/JUICIO-CRUZADO-CODEX-v1.md`.
-- Triage de hallazgos y criterio de fix: `docs/proceso/TRIAGE-SISTEMICO-DE-HALLAZGOS-v1.md`.
-- Delegación a subagentes (disciplina del Escritor, no rol nuevo): `docs/proceso/DELEGACION-A-SUBAGENTES-v1.md`.
-- Fronteras F1–F5: `docs/adr/0000-fronteras-inviolables.md`.
-- Gates G1–G5: `docs/adr/0003-gates-de-autonomia.md`.
-- Ejecutor Claude Code: `CLAUDE.md`.
-- Decisiones de proceso y método: `docs/DECISIONES.md`.
-- Estado y prioridades: `docs/BACKLOG.md`, `docs/ROADMAP.md`.
-- Evidencia histórica: `docs/historico/`.
-- Mapa documental: `docs/INDEX.md`.
+Flujo operativo: `docs/proceso/FLUJO-HIBRIDO-MULTIAGENTE-v2.md` · revisión
+doble opcional (excepción del flujo §13): `docs/proceso/JUICIO-CRUZADO-CODEX-v1.md`
+· triage de hallazgos: `docs/proceso/TRIAGE-SISTEMICO-DE-HALLAZGOS-v1.md` ·
+delegación a subagentes: `docs/proceso/DELEGACION-A-SUBAGENTES-v1.md` · reglas
+técnicas del Escritor: `CLAUDE.md` · decisiones: `docs/DECISIONES.md` ·
+estado y prioridades: `docs/BACKLOG.md`, `docs/ROADMAP.md` · evidencia
+histórica: `docs/historico/` · mapa documental: `docs/INDEX.md`.
 
 ## 15. Regla de transición
 
-Los artefactos S40–S48 conservan valor histórico y probatorio, pero sus
-procedimientos específicos no son precedentes operativos para trabajos nuevos.
-En conflicto de proceso, este archivo y el flujo v2 prevalecen sobre contratos,
-prompts, fe de erratas o paquetes históricos, sin alterar sus conclusiones
-técnicas.
+Los artefactos S40–S48 conservan valor histórico y probatorio, pero no sirven
+de precedente operativo. En un conflicto de proceso prevalecen este archivo y
+el flujo v2, sin alterar sus conclusiones técnicas.
 
 ## 16. Entorno base-agente en este proyecto
 
-El bloque `base-agente` del final de este archivo lo genera `entorno aplicar` a
-partir de `.agentes/entorno.json` (perfil: solo OpenCode, sin capacidades
-extra). No se edita a mano. Para regenerarlo, `entorno aplicar`; para ver qué
-está activo, `/entorno`. Aporta entregas (`/entrega`, `/hacer`, `/estado`,
-`/cerrar`), el estado de la entrega al iniciar sesión, memoria engram y reglas
-que bloquean lo irreversible. Ante un conflicto con ese bloque **prevalecen
-este archivo y `CLAUDE.md`**, en particular:
+El bloque `base-agente` del final lo genera `entorno aplicar` desde
+`.agentes/entorno.json`; no se edita a mano (`/entorno` muestra qué está
+activo). Aporta entregas (`/entrega`, `/hacer`, `/estado`, `/cerrar`), el estado
+de la entrega al iniciar, memoria engram y reglas que bloquean lo irreversible.
+Ante un conflicto con el bloque, **prevalecen este archivo y `CLAUDE.md`**:
 
-- **Revisión independiente:** rige el relevo completo de §6 (decisión de Gato,
-  2026-12-21). Codex revisa cada unidad terminada con `/codex`, por defecto. El
-  subagente `revisor` del bloque, que lanzan `/hacer` y `/revisar`, es un
-  chequeo previo dentro de la sesión y no la sustituye. Las rondas de
-  reparación siguen §9, no la regla de una sola tanda del bloque.
-- **Pausas del lote:** los umbrales del bloque (tercer intento idéntico, dos
-  ciclos sin evidencia nueva, 45 y 90 minutos) solo cambian el orden de
-  trabajo dentro del lote: permiten pausar un slice y avanzar con otro
-  independiente. No reemplazan el presupuesto ni las causales de detención de
-  §11. Una reparación `MAJOR`/`BLOCKER` dentro del alcance que quedó en pausa
-  se retoma antes de cerrar el ciclo, salvo que se agote el presupuesto o
-  aparezca otra causal de §11, y en ese caso decide Gato.
+- **Revisión:** rige el relevo completo (§6). El subagente `revisor` del bloque
+  (`/hacer`, `/revisar`) es un chequeo previo y no reemplaza a `/codex`. Las
+  rondas de reparación siguen §9, no la regla de una sola tanda del bloque.
+- **Pausas del lote:** los umbrales del bloque (tercer intento, dos ciclos sin
+  evidencia, 45 y 90 minutos) solo reordenan el trabajo dentro del lote. No
+  reemplazan el presupuesto ni las detenciones de §11: una reparación
+  `MAJOR`/`BLOCKER` en pausa se retoma antes de cerrar el ciclo, salvo que se
+  agote el presupuesto o aparezca otra causal de §11, y en ese caso decide Gato.
 - **Memoria:** `engram_sync` está apagado. La memoria es local a la máquina y
-  no viaja con el repo, que es público: no rige la línea del bloque que dice
-  que «viaja con el repo».
-- **Ciclo de objetivo (§5):** se registra como entrega en
-  `.agentes/<slug>.md`. La plantilla cubre objetivo, alcance, criterios y
-  autorizaciones.
+  no viaja con el repo, que es público.
+- **Ciclo de objetivo (§5):** se registra como entrega en `.agentes/<slug>.md`.
 
 <!-- base-agente:inicio -->
 # Flujo de trabajo del agente

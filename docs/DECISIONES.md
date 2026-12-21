@@ -905,6 +905,42 @@ proporcional al riesgo R0–R2.
 
 La autoridad institucional vive en `AGENTS.md` y la única autoridad operativa
 detallada vigente en `docs/proceso/FLUJO-HIBRIDO-MULTIAGENTE-v2.md`.
+**Modificada el 2026-12-21** (ver abajo): ya no hay tope de una reparación.
+
+### 2026-12-21 — Flujo sin bloqueos duros y reparaciones sin tope
+
+Decisión de Gato. Las reparaciones de `MAJOR`/`BLOCKER` siguen dentro del
+objetivo y del alcance mientras quede presupuesto, y Codex revisa cada delta
+(`AGENTS.md` §6, §9). Push, PR y merge pasan de prohibidos a requerir
+autorización explícita, con confirmación de la herramienta. Lo irreversible
+queda vetado por configuración, no por texto: `policies` de `opencode.jsonc`,
+siguiendo el criterio D19 de Herramientas_de_entorno.
+
+### 2026-12-21 — Entorno base-agente con relevo completo
+
+Se adopta `base-agente` (entregas, `/hacer`, engram, estado al iniciar)
+manteniendo el relevo de cuatro agentes. Codex revisa por defecto con `/codex`
+y el revisor en sesión es solo un chequeo previo (`AGENTS.md` §16).
+
+### 2026-12-21 — `AGENTS.md` compacto, con numeración estable
+
+La parte propia de `AGENTS.md` se condensa (de 313 a 214 líneas, 21 % menos de
+bytes) sin renumerar §1–§16, porque unos 56 lugares citan esas secciones. Se
+quitan repeticiones con el flujo v2 y dos contradicciones: quién es el
+Escritor, y si Codex se recuerda o corre por defecto. Evidencia:
+
+- Gloaguen et al., [arXiv 2602.11988v3](https://arxiv.org/abs/2602.11988): los
+  archivos de contexto no mejoran en general la resolución y suben el costo más
+  de un 20 %. Las instrucciones se siguen; las descripciones generales del
+  repositorio no ayudan.
+- [Guía de memoria de Claude Code](https://code.claude.com/docs/en/memory):
+  menos de 200 líneas; los procedimientos, en skills; las contradicciones se
+  resuelven al azar; lo que tiene que imponerse va en configuración.
+
+El bloque generado de base-agente (unas 100 líneas) queda igual: achicarlo
+requiere cambiar Herramientas_de_entorno, que comparten otros proyectos. Codex
+solo lee `AGENTS.md` (no `CLAUDE.md`), así que todo lo que necesita el revisor
+se queda acá.
 
 ## 4. Decisiones superadas (referencia histórica, no vigentes)
 

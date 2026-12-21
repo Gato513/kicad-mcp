@@ -243,7 +243,7 @@ Tras la verificación, cada hallazgo queda en uno de tres estados:
 
 | Estado | Criterio | Consecuencia |
 |---|---|---|
-| `VERIFICADO` | La evidencia propia lo sostiene. | Entra a la reparación única si es `MAJOR`. |
+| `VERIFICADO` | La evidencia propia lo sostiene. | Entra a la reparación si es `MAJOR` o `BLOCKER` y cabe en el alcance (§11). |
 | `REFUTADO` | La evidencia propia lo desmiente. | Se registra con la evidencia. No se toca el código. |
 | `NO_DECIDIBLE` | La evidencia disponible no alcanza. | `MAJOR`/`BLOCKER` → Gato. `MINOR`/`NOTE` → deuda registrada. |
 
@@ -253,7 +253,7 @@ que un `CONFIRMADO`: la corroboración prioriza, la evidencia decide.
 Refutar un hallazgo no cambia el veredicto compuesto. Claude Code no se
 aprueba a sí mismo (`AGENTS.md` §4): entrega el veredicto compuesto junto con
 las refutaciones y su evidencia, y el cierre lo decide quien ya lo decide hoy
-(flujo v2 §6, o Gato ante `BLOQUEAR`).
+(flujo v2 §6; Gato ante una escalada del §10).
 
 ## 10. Veredicto compuesto
 
@@ -271,10 +271,10 @@ ni ningún estado importado.
 Máxima severidad, y no "acuerdo necesario para actuar", es deliberado: si un
 solo juez ve un `MAJOR` y el veredicto compuesto fuera `APROBAR`, el juicio
 doble sería más permisivo que la revisión ordinaria de un solo Codex (flujo
-v2 §§5-7), donde ese mismo `MAJOR` habría disparado la reparación única
-(§7). Un control adicional no puede debilitar el control que reemplaza.
+v2 §§5-7), donde ese mismo `MAJOR` habría disparado la reparación (§7). Un control adicional no puede debilitar el control que reemplaza.
 
-Escalan a Gato, además de todo `BLOQUEAR`:
+Escalan a Gato, además de un `BLOQUEAR` cuya corrección no cabe en el alcance
+o exige una decisión reservada (§11):
 
 - `DIVERGENCIA_MAXIMA`: un juez aprueba y el otro bloquea la misma unidad.
 - Toda `CONTRADICCIÓN` del §8, cualquiera sea el veredicto compuesto.
@@ -305,10 +305,11 @@ cuya corrección cabe en el alcance se repara. Si exige una decisión reservada
 El re-juicio recibe **sólo el delta de la corrección**, no la unidad completa:
 dos invocaciones nuevas de `mcp__codex__codex` en paralelo, mismos M1 y M2,
 mismo sandbox y política, con un prompt que contiene el delta exacto
-(`git diff <HEAD_juicio>..<HEAD_reparación>`), la lista de `MAJOR` que el
-delta pretende cerrar, los criterios de aceptación originales, y la
-instrucción explícita de juzgar sólo si el delta cierra esos `MAJOR` y si
-introduce defectos nuevos dentro del delta — sin volver a revisar la base.
+(`git diff <HEAD_juicio>..<HEAD_reparación>`), la lista de hallazgos `MAJOR`
+y `BLOCKER` que el delta pretende cerrar, los criterios de aceptación
+originales, y la instrucción explícita de juzgar sólo si el delta cierra cada
+uno de esos hallazgos y si introduce defectos nuevos dentro del delta — sin
+volver a revisar la base.
 
 El re-juicio usa la misma plantilla, la misma reconciliación y la misma tabla
 de composición. Si el veredicto compuesto del re-juicio no es `APROBAR`, se

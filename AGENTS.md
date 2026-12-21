@@ -59,7 +59,7 @@ Gato conserva, salvo delegación explícita y acotada, autoridad sobre:
 - excepciones a F1–F5;
 - acciones destructivas;
 - publicación, push, PR y merge;
-- continuación tras un `BLOCKER` o presupuesto agotado.
+- continuación tras presupuesto agotado.
 
 No necesita aprobar comandos, elecciones tácticas dentro del alcance,
 documentos temporales, `NOTE`, `MINOR` ni el paso normal entre agentes.
@@ -119,8 +119,11 @@ Reglas obligatorias:
 5. ChatGPT no reconcilia de nuevo el mismo ciclo salvo petición expresa de
    Gato por una contradicción material.
 6. `NOTE` y `MINOR` no abren una reparación automática.
-7. Se permite como máximo una reparación acotada por hallazgos `MAJOR`.
-8. Un `BLOCKER`, una segunda reparación o un cambio de objetivo vuelve a Gato.
+7. El escritor repara los hallazgos `MAJOR` y `BLOCKER` que caben en el
+   objetivo y el alcance, sin límite de rondas mientras quede presupuesto
+   (§11); Codex revisa cada delta.
+8. Un cambio de objetivo o de alcance, o un hallazgo que exige decidir algo
+   reservado a Gato (§3), vuelve a Gato.
 
 El detalle operativo vive en
 `docs/proceso/FLUJO-HIBRIDO-MULTIAGENTE-v2.md`.
@@ -181,12 +184,13 @@ describe decisiones y límites; no duplica specs ni prescribe cada comando.
 |---|---|
 | `NOTE` | Registrar; no reabrir. |
 | `MINOR` | No bloquea; trasladar solo si aporta valor. |
-| `MAJOR` | `APROBAR_CON_CAMBIOS`; una reparación acotada. |
-| `BLOCKER` | `BLOQUEAR`; decide Gato. |
+| `MAJOR` | `APROBAR_CON_CAMBIOS`; el escritor repara. |
+| `BLOCKER` | `BLOQUEAR`; el escritor repara si cabe en el alcance; si no, decide Gato. |
 
-La reparación toca solo hallazgos `MAJOR` enumerados, conserva el objetivo y no
-repite la auditoría previa. El revisor inspecciona el nuevo delta y su efecto.
-Si persiste un `MAJOR` o aparece un `BLOCKER`, no hay otra ronda automática.
+La reparación toca solo los hallazgos enumerados, conserva el objetivo y no
+repite la auditoría previa. El revisor inspecciona cada nuevo delta y su
+efecto. Las rondas siguen mientras haya hallazgos `MAJOR`/`BLOCKER` dentro del
+alcance y quede presupuesto (§11).
 
 ## 10. Estados de cierre
 

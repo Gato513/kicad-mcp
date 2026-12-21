@@ -379,7 +379,7 @@ entrada nueva — no como una corrida de juicio cruzado.
 
 1. No autoriza commit, push, PR ni merge. Rige la política ordinaria:
    `AGENTS.md` §3 y el DoD 6 de `CLAUDE.md` — commit convencional en rama de
-   trabajo, nunca push; el humano revisa y publica. Un `APROBAR` compuesto es
+   trabajo; push, PR y merge solo con autorización explícita del humano. Un `APROBAR` compuesto es
    un veredicto de revisión, no una autorización de entrega.
 2. No hay tercer juez, ni subagente de Claude arbitrando entre A y B.
 3. No se lanza el segundo juez después de leer al primero, ni con

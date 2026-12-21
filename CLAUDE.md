@@ -8,7 +8,7 @@ mediante herramientas atómicas (creación y borrado de tracks, vías, zonas,
 keepouts, footprints), rutear con Freerouting, validar con ERC/DRC, exportar
 gerbers/BOM/renders. 20+ tools productivas.
 
-**Estado y fase actuales:** consultar `hoja-de-ruta-v5.md` para la dirección
+**Estado y fase actuales:** consultar `docs/ROADMAP.md` para la dirección
 estratégica vigente y `docs/BACKLOG.md` para el estado priorizado de deuda,
 riesgos y próximos trabajos.
 Este archivo describe la superficie estable (comandos, fronteras, reglas de
@@ -17,11 +17,13 @@ qué está mergeado y qué hay en el backlog. **NO
 duplicar estado del ciclo acá** — CLAUDE.md debe cambiar poco entre sesiones;
 Esos documentos cambian con el ciclo.
 
-Arquitectura completa: `docs/arquitectura.md`. Léela antes de tocar cualquier
-módulo que no conozcas. Contratos arquitectónicos vigentes: `docs/adr/`
-(especialmente `0012-route-board-persist-contract.md` — contrato D-23.2 de
-`route_board`, obligatorio de entender antes de tocar `route_board`,
-`fill_zones` o `add_zone`).
+Mapa vigente del código: `docs/architecture-for-contributors.md`. Léelo antes
+de tocar cualquier módulo que no conozcas. `docs/arquitectura.md` es el diseño
+inicial v0.2 (decisiones D1–D6 y riesgos; §3–§4 diferidos por ADR-0009).
+Contratos arquitectónicos vigentes: `docs/adr/` (especialmente
+`0012-route-board-persist-contract.md` — contrato D-23.2 de `route_board`,
+obligatorio de entender antes de tocar `route_board`, `fill_zones` o
+`add_zone`).
 
 ## Comandos
 
@@ -61,7 +63,7 @@ tests/golden/    # pares entrada→salida del encoder — INMUTABLES (F1)
 tests/fixtures/  # proyectos KiCad de prueba — procesar con código, NUNCA leerlos al contexto
 ```
 
-## Fronteras inviolables (requieren aprobación humana explícita)
+## Fronteras (requieren aprobación humana explícita; la herramienta pide confirmación)
 
 - **F1:** No modificar `docs/specs/**` ni `tests/golden/**`. Un golden que
   falla NO se "arregla" editando el golden: se reporta al humano. Los specs
@@ -75,7 +77,8 @@ tests/fixtures/  # proyectos KiCad de prueba — procesar con código, NUNCA lee
 - **F3:** No renombrar códigos de error del catálogo
   (`docs/specs/tool-catalog.md`). Son API pública. Ver excepción de F1
   arriba para adiciones.
-- **F4:** Objetivo productivo: KiCad 10.0.4 (validado en dogfoodings D3-D4 (D5 pendiente)).
+- **F4:** Objetivo productivo: KiCad 10 (ADR-0002); validado en dogfoodings D3–D7
+  sobre 10.0.4 y en corridas reales sobre 10.0.6 desde la sesión 50.
   Mínimo compatible: 9.0 (`docs/adr/0002`). Ninguna dependencia de
   nightlies o features anunciadas.
 - **F5:** No añadir dependencias a `pyproject.toml` sin aprobación. Cada
@@ -145,11 +148,12 @@ tests/fixtures/  # proyectos KiCad de prueba — procesar con código, NUNCA lee
 
 ## Documentación de referencia (abrir según la tarea)
 
-- `hoja-de-ruta-v5.md` — dirección estratégica vigente.
+- `docs/ROADMAP.md` — dirección estratégica vigente (hoja de ruta v5).
 - `docs/BACKLOG.md` — deuda, riesgos y trabajo priorizado.
 - `docs/CONTEXT.md` — contexto técnico de referencia; verificar su fecha y SHA
   antes de usarlo como estado operativo.
-- `docs/arquitectura.md` — diseño completo, decisiones D1–D6, riesgos.
+- `docs/architecture-for-contributors.md` — mapa vigente del código.
+- `docs/arquitectura.md` — diseño inicial v0.2, decisiones D1–D6, riesgos.
 - `docs/adr/` — decisiones arquitectónicas persistentes (leer las de tu
   área). ADR-0012 es contrato D-23.2 (obligatorio antes de tocar
   `route_board`, `fill_zones`, `add_zone`).
@@ -177,12 +181,13 @@ tests/fixtures/  # proyectos KiCad de prueba — procesar con código, NUNCA lee
    del cambio, no su tamaño (regla afinada en sesión 24).
 5. Si tocaste el encoder: los golden existentes pasan sin modificarse.
 6. Commit convencional (`feat:`, `fix:`, `test:`, `docs:`) en rama de trabajo.
-   **Nunca push.** El humano revisa y pushea.
+   Push, PR y merge solo con autorización explícita del humano en la sesión
+   (`AGENTS.md` §3); la herramienta pide confirmación en cada uno.
 
 ## Flujo de trabajo
 
 Tareas se toman de `docs/BACKLOG.md` y del brief humano vigente;
-`hoja-de-ruta-v5.md` aporta la dirección estratégica vigente. Ante ambigüedad
+`docs/ROADMAP.md` aporta la dirección estratégica vigente. Ante ambigüedad
 en un spec: preguntar al humano, no inventar.
 Una suposición no declarada es un bug futuro. Si un test integration falla
 y KiCad no está corriendo, ese es el motivo — no lo "arregles" mockeando el

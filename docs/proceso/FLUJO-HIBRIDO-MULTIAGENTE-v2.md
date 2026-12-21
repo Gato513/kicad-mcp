@@ -120,10 +120,11 @@ Con la revisión, Claude:
 No reabre por preferencias de estilo ni por buscar perfección después de que
 los criterios se cumplieron.
 
-## 7. Una sola reparación
+## 7. Reparaciones
 
-`NOTE` y `MINOR` no generan reparación automática. Un `MAJOR` permite una sola
-reparación del delta:
+`NOTE` y `MINOR` no generan reparación automática. Un `MAJOR` o un `BLOCKER`
+dentro del alcance se repara sobre el delta, en tantas rondas como haga falta
+mientras quede presupuesto:
 
 ```text
 Codex informa MAJOR
@@ -132,8 +133,9 @@ Codex informa MAJOR
 → Codex revisa el delta y su efecto
 ```
 
-Si persiste un `MAJOR`, aparece un `BLOCKER` o cambia el scope, Gato decide. No
-se reinicia el ciclo completo ni se repite la auditoría previa.
+Gato decide solo si cambia el scope, si el hallazgo exige una decisión
+reservada (`AGENTS.md` §3) o si se agota el presupuesto. No se reinicia el
+ciclo completo ni se repite la auditoría previa.
 
 ## 8. Riesgo proporcional
 
@@ -197,7 +199,7 @@ aceptada.
 4. No revisar artefactos temporales de forma recursiva.
 5. No convertir recomendaciones en requisitos sin declararlo.
 6. No abrir rondas por `NOTE` o `MINOR`.
-7. No superar una reparación automática.
+7. No reparar fuera del alcance ni sin presupuesto.
 8. No usar empaquetado criptográfico cuando Git o una ruta inequívoca bastan.
 9. No exigir ausencia absoluta de observaciones para cerrar un objetivo.
 10. No continuar una investigación que ya agotó su presupuesto o valor.

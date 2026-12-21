@@ -8,8 +8,9 @@
 
   // Traducción de .claude/settings.json a permisos V2
   // (https://opencode.ai/docs/permissions/). Gana la ÚLTIMA regla que
-  // coincide: primero la base, después las excepciones. Este archivo y
-  // .opencode/ son de edición humana, como .claude/** en Claude Code.
+  // coincide: primero la base, después las excepciones. Sin "deny" salvo
+  // credenciales (decisión de Gato, 2026-12-21): lo sensible pide
+  // confirmación ("ask") y no bloquea el flujo.
   "permissions": [
     // Base: pedir confirmación ante shell, ediciones y rutas fuera del repo.
     { "action": "shell", "resource": "*", "effect": "ask" },
@@ -30,38 +31,30 @@
     { "action": "shell", "resource": "git add *", "effect": "allow" },
     { "action": "shell", "resource": "git commit *", "effect": "allow" },
 
-    // Shell prohibido: push (lo decide el humano), borrado recursivo,
-    // dependencias nuevas (F5) y red.
-    { "action": "shell", "resource": "git push *", "effect": "deny" },
-    { "action": "shell", "resource": "rm -rf *", "effect": "deny" },
-    { "action": "shell", "resource": "pip install *", "effect": "deny" },
-    { "action": "shell", "resource": "uv add *", "effect": "deny" },
-    { "action": "shell", "resource": "curl *", "effect": "deny" },
-    { "action": "shell", "resource": "wget *", "effect": "deny" },
+    // Push, borrado recursivo, dependencias nuevas (F5) y red por shell
+    // caen en la base "ask": los confirma el humano en el momento.
 
-    // Edición permitida: código, tests y documentación operativa (cada
-    // cierre de sesión edita BACKLOG y docs/historico/sesiones/).
+    // Herramientas web: en .claude/settings.json WebFetch no estaba permitido
+    // (o sea, pedía confirmación). La base V2 las permite, así que se fija "ask".
+    { "action": "webfetch", "resource": "*", "effect": "ask" },
+    { "action": "websearch", "resource": "*", "effect": "ask" },
+
+    // Edición permitida: la de .claude/settings.json (src, tests, docs/adr,
+    // README) más los dos archivos que edita cada cierre de sesión
+    // (BACKLOG y reporte en docs/historico/sesiones/, ver S51/S52). El resto
+    // de docs/ pide confirmación.
     { "action": "edit", "resource": "src/*", "effect": "allow" },
     { "action": "edit", "resource": "tests/*", "effect": "allow" },
-    { "action": "edit", "resource": "docs/*", "effect": "allow" },
+    { "action": "edit", "resource": "docs/adr/*", "effect": "allow" },
+    { "action": "edit", "resource": "docs/BACKLOG.md", "effect": "allow" },
+    { "action": "edit", "resource": "docs/historico/sesiones/*", "effect": "allow" },
     { "action": "edit", "resource": "README.md", "effect": "allow" },
 
-    // Normativo: confirmar. El catálogo es la excepción F1 que el agente
-    // actualiza como parte de la DoD.
-    { "action": "edit", "resource": "AGENTS.md", "effect": "ask" },
-    { "action": "edit", "resource": "docs/proceso/*", "effect": "ask" },
-    { "action": "edit", "resource": "docs/specs/*", "effect": "ask" },
-
-    // Edición prohibida: contratos F1, configuración de agentes y dependencias (F5).
-    { "action": "edit", "resource": "docs/specs/toon-v1.md", "effect": "deny" },
-    { "action": "edit", "resource": "docs/specs/restricciones-kicad.md", "effect": "deny" },
-    { "action": "edit", "resource": "docs/specs/fixtures.md", "effect": "deny" },
-    { "action": "edit", "resource": "tests/golden/*", "effect": "deny" },
-    { "action": "edit", "resource": "CLAUDE.md", "effect": "deny" },
-    { "action": "edit", "resource": ".claude/*", "effect": "deny" },
-    { "action": "edit", "resource": "opencode.jsonc", "effect": "deny" },
-    { "action": "edit", "resource": ".opencode/*", "effect": "deny" },
-    { "action": "edit", "resource": "pyproject.toml", "effect": "deny" },
+    // Contratos F1 (specs, goldens), CLAUDE.md, AGENTS.md, docs/proceso,
+    // pyproject.toml (F5) y la configuración de agentes caen en la base "ask":
+    // los edita el agente con la aprobación explícita del humano. Los goldens
+    // necesitan su "ask" explícito porque tests/* está permitido arriba.
+    { "action": "edit", "resource": "tests/golden/*", "effect": "ask" },
 
     // Credenciales: ni lectura ni edición.
     { "action": "read", "resource": "*.env", "effect": "deny" },

@@ -35,4 +35,4 @@ HALLAZGOS + VEREDICTO:
 PENDIENTE + DESTINATARIO SIGUIENTE:
 ```
 
-No hagas push, PR ni merge: son decisiones reservadas al humano (`AGENTS.md` §3).
+Push, PR y merge solo si el humano los autorizó explícitamente en la sesión (`AGENTS.md` §3).

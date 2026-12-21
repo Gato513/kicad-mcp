@@ -39,7 +39,7 @@ Eso alcanza para el 90 % de las sesiones. Lo demás se lee bajo demanda:
 
 | Archivo | Qué es |
 |---|---|
-| `opencode.jsonc` | Config de proyecto: carga `CLAUDE.md` como instrucción y traduce los permisos de `.claude/settings.json` |
+| `opencode.jsonc` | Config de proyecto: carga `CLAUDE.md` como instrucción; permisos sin bloqueos duros salvo credenciales (lo sensible pide confirmación) |
 | `.opencode/commands/fase-0.md` | `/fase-0`: verificación de entorno obligatoria al iniciar sesión |
 | `.opencode/commands/cierre.md` | `/cierre`: handoff §13, BACKLOG/reporte y recordatorio de la auditoría de Codex |
 | `.agents/skills/verificar-dod/` | Skill: los controles de la Definition of Done, iguales a la CI |
@@ -50,7 +50,7 @@ Eso alcanza para el 90 % de las sesiones. Lo demás se lee bajo demanda:
 | Archivo | Qué es | Mantenido por |
 |---|---|---|
 | `AGENTS.md` | Contrato de coordinación multiagente | Humano, cuando cambian las reglas de coordinación |
-| `CLAUDE.md` | Contrato técnico del ejecutor | Humano (edición reservada) |
+| `CLAUDE.md` | Contrato técnico del ejecutor | Humano (el agente lo edita con aprobación explícita) |
 | `README.md` / `README.es.md` | Entrada pública (el español es un resumen deliberado, no una traducción línea a línea) | Humano/agente al DoD |
 | `CONTRIBUTING.md` | Guía para colaboradores externos | Humano/agente |
 | `docs/proceso/FLUJO-HIBRIDO-MULTIAGENTE-v2.md` | Único protocolo operativo de coordinación | Humano |

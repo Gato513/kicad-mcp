@@ -1,5 +1,5 @@
 ---
-description: Cierre de ciclo — DoD, reporte de sesión, BACKLOG y handoff §13 (recuerda la auditoría de Codex)
+description: Cierre de ciclo — DoD, reporte de sesión, BACKLOG, Codex (/codex), entrega y handoff §13
 ---
 
 Prepará el cierre del ciclo actual. Unidad o contexto indicado por el usuario: $ARGUMENTS
@@ -17,13 +17,14 @@ Prepará el cierre del ciclo actual. Unidad o contexto indicado por el usuario: 
    cerrado se mueve a `docs/historico/BACKLOG-cerrados.md` y deja una línea en
    §"Cerrados archivados" (regla "Cómo mantener este documento"). Un hallazgo
    fuera de scope se registra y no se corrige en silencio.
-5. **Auditoría de Codex.** Revisá los disparadores de `AGENTS.md` §6
-   ("Recordatorio de auditoría"). Si aplica alguno y la unidad todavía no fue
-   revisada, **recordale al humano** que corra la revisión. Proponé el comando
-   con la unidad exacta (`codex review --base <sha>` o `--commit <sha>`), pero
-   no la lances por tu cuenta salvo que ya esté establecido que corre por
-   defecto.
-6. **Handoff.** Cerrá con el bloque de `AGENTS.md` §13:
+5. **Auditoría de Codex.** Si la unidad todavía no fue revisada y aplica algún
+   disparador de `AGENTS.md` §6 ("Recordatorio de auditoría"), corré `/codex`
+   sobre la unidad exacta: con el relevo completo corre por defecto
+   (`AGENTS.md` §16).
+6. **Entrega.** Si hay una entrega activa en `.agentes/`, dejala coherente con
+   los pasos de `/cerrar` (filas, punto de reanudación, memoria
+   `entrega/<slug>`).
+7. **Handoff.** Cerrá con el bloque de `AGENTS.md` §13:
 
 ```text
 CICLO / OBJETIVO:

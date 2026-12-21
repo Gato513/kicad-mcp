@@ -8,7 +8,10 @@ Uso:  /usr/bin/python3 02_import_ses.py <board.kicad_pcb> <in.ses> <out.kicad_pc
 - Guarda el board ruteado en out (SaveBoard).
 - Reporta conteo de tracks/vías resultantes.
 """
-import sys, os, time
+
+import sys
+import time
+
 import pcbnew
 
 

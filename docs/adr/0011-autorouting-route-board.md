@@ -7,7 +7,7 @@
 
 El Dogfooding Etapa 1 midió que el ruteo manual por `add_track` de un agente
 LLM llega a **~22 % del ratsnest con 13 shorts** y deja el board peor
-(irreversible). El spike D-R11 (sesión 13, `scratchpad/spike-autoroute/`)
+(irreversible). El spike D-R11 (sesión 13, `docs/historico/spikes/spike-autoroute/`)
 demostró un camino de autorouting **headless, sin humano**: sobre una placa
 real (24 fp, 64 conexiones) **Freerouting** rutea el **100 % del ratsnest con 0
 errores DRC** en ~2 min y a costo de **1 llamada de herramienta** (el router no

@@ -1,7 +1,7 @@
 """Round-trip de autorouting headless (D-14.1..D-14.4, ADR-0011).
 
 Envuelve los TRES subprocesos del ruteo automático, promovidos del spike
-D-R11 (``scratchpad/spike-autoroute/``) al estilo del proyecto:
+D-R11 (``docs/historico/spikes/spike-autoroute/``) al estilo del proyecto:
 
 1. **export DSN** — ``pcbnew`` SWIG del python del **SISTEMA** (NO el venv del
    proyecto: ``pcbnew`` lo instala KiCad, no es dependencia de ``pyproject``,
@@ -72,7 +72,7 @@ _LOG_TAIL_CHARS: Final = 600
 
 
 # --- scripts ``pcbnew`` (python del SISTEMA, vía ``-c``) ----------------------
-# Promovidos de ``scratchpad/spike-autoroute/{01_export_dsn,02_import_ses}.py``.
+# Promovidos de ``docs/historico/spikes/spike-autoroute/{01_export_dsn,02_import_ses}.py``.
 # Emiten una línea machine-readable en stdout y usan exit codes distintivos.
 
 _EXPORT_DSN_SCRIPT: Final = r"""

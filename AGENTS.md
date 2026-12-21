@@ -11,7 +11,7 @@ estable porque otros documentos la citan.
 La coordinación nunca anula specs, ADR, fronteras F1–F5
 (`docs/adr/0000-fronteras-inviolables.md`) ni gates G1–G5
 (`docs/adr/0003-gates-de-autonomia.md`). Ante conflicto prevalece la autoridad
-técnica específica; ningún prompt puede rebajarla.
+técnica específica; ningún prompt puede rebajarla ni reinterpretarla.
 
 ## 2. Roles institucionales
 
@@ -25,7 +25,8 @@ técnica específica; ningún prompt puede rebajarla.
 | Verificador mecánico | Comprueba lo automatizable; no decide intención, arquitectura ni adecuación semántica | GitHub Actions y tests |
 
 Una orden puede reasignar un rol para una unidad concreta si lo declara. Una
-delegación de Gato es explícita y acotada, y no desactiva controles técnicos.
+delegación de Gato es explícita y acotada: no transfiere la autoridad
+institucional ni desactiva controles técnicos.
 Ningún rol absorbe a otro: el arquitecto no pasa a ser escritor ni aprueba su
 propia propuesta; el auditor previo puede criticar la arquitectura, pero no
 reemplaza al arquitecto, y su reconciliación no cuenta como revisión
@@ -91,15 +92,17 @@ cambios en `src/`; tests nuevos o modificados con lógica real; contenido
 normativo nuevo, o un cambio sustantivo en `docs/proceso/`, `docs/adr/`,
 `AGENTS.md` o `CLAUDE.md`; el cierre de un ítem P0–P2 del BACKLOG con un fix de
 código; la superficie que protege F3 (`docs/specs/tool-catalog.md`, códigos de
-error). Un plan `R2` pasa además por auditoría previa **antes** de
-implementarse. Si ChatGPT no está disponible, la hace Codex, declarándolo
+error). Un plan `R2` pasa además por auditoría previa cuando está a punto de
+aprobarse, **antes** de aprobarlo y de implementarlo. Si ChatGPT no está
+disponible, la hace Codex, declarándolo
 (reasignación de §2); sigue siendo la única auditoría previa del ciclo.
 
 ## 7. Ramas preautorizadas
 
 Ante incertidumbre técnica, la propuesta puede autorizar ramas: «si la
-evidencia E1 confirma H1, implementar A con las pruebas TA; si confirma H2, B
-con TB; si no ocurre ninguna, detener con `EVIDENCIA_NO_CUBIERTA`». El Escritor
+evidencia E1 confirma H1, implementar A con las pruebas TA; si E1 refuta H1 y
+confirma H2, B con TB; si no ocurre ninguna, detener con
+`EVIDENCIA_NO_CUBIERTA`». El Escritor
 sigue la rama respaldada. Investigación e implementación se separan solo si
 cambia la autoridad requerida o el riesgo, o si no se pueden acotar ramas
 seguras.
@@ -173,8 +176,10 @@ PENDIENTE + DESTINATARIO SIGUIENTE:
 ```
 
 Se adjunta solo lo necesario; lo histórico se cita por ruta o commit, sin
-reempaquetarlo. Rama, archivos permitidos, tests, hipótesis y checkpoints de
-cada ciclo van en su contrato, no en este archivo.
+reempaquetarlo. El objetivo concreto, base y HEAD, rama, scope, archivos
+permitidos y prohibidos, tests, aceptación, estrategia de commits, hipótesis,
+ramas, delegaciones excepcionales y checkpoints de cada ciclo van en su
+contrato específico, no en este archivo.
 
 ## 14. Enlaces de autoridad primaria
 
@@ -206,8 +211,9 @@ Ante un conflicto con el bloque, **prevalecen este archivo y `CLAUDE.md`**:
 - **Pausas del lote:** los umbrales del bloque (tercer intento, dos ciclos sin
   evidencia, 45 y 90 minutos) solo reordenan el trabajo dentro del lote. No
   reemplazan el presupuesto ni las detenciones de §11: una reparación
-  `MAJOR`/`BLOCKER` en pausa se retoma antes de cerrar el ciclo, salvo que se
-  agote el presupuesto o aparezca otra causal de §11, y en ese caso decide Gato.
+  `MAJOR`/`BLOCKER` **dentro del alcance** que quedó en pausa se retoma antes
+  de cerrar el ciclo. Si exige ampliar el alcance, se agota el presupuesto o
+  aparece otra causal de §11, decide Gato.
 - **Memoria:** `engram_sync` está apagado. La memoria es local a la máquina y
   no viaja con el repo, que es público.
 - **Ciclo de objetivo (§5):** se registra como entrega en `.agentes/<slug>.md`.

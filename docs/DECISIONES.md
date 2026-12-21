@@ -912,9 +912,20 @@ detallada vigente en `docs/proceso/FLUJO-HIBRIDO-MULTIAGENTE-v2.md`.
 Decisión de Gato. Las reparaciones de `MAJOR`/`BLOCKER` siguen dentro del
 objetivo y del alcance mientras quede presupuesto, y Codex revisa cada delta
 (`AGENTS.md` §6, §9). Push, PR y merge pasan de prohibidos a requerir
-autorización explícita, con confirmación de la herramienta. Lo irreversible
-queda vetado por configuración, no por texto: `policies` de `opencode.jsonc`,
-siguiendo el criterio D19 de Herramientas_de_entorno.
+autorización explícita. La configuración (`opencode.jsonc`, criterio D19 de
+Herramientas_de_entorno) distingue dos niveles:
+
+- **Vetos** (`policies`, nunca preguntan): `git reset --hard`, `git checkout
+  --`/`.`, `git restore`, `git clean`, `git stash drop`/`clear`, push forzado,
+  `git add -A`/`.`/`-u`, `git commit -a`, y los comandos de shell que nombran
+  archivos de credenciales.
+- **Confirmación** (`ask`): push, merge (`git merge`, `gh pr merge`), borrado
+  recursivo, dependencias nuevas, y la edición de lo que protegen F1–F5, de
+  `CLAUDE.md`, de `AGENTS.md`, de `docs/proceso/` y de la configuración de
+  agentes.
+
+Los patrones de shell miran el texto del comando: frenan errores, no son un
+sandbox. Una confirmación no equivale a un veto.
 
 ### 2026-12-21 — Entorno base-agente con relevo completo
 
@@ -930,12 +941,13 @@ quitan repeticiones con el flujo v2 y dos contradicciones: quién es el
 Escritor, y si Codex se recuerda o corre por defecto. Evidencia:
 
 - Gloaguen et al., [arXiv 2602.11988v3](https://arxiv.org/abs/2602.11988): los
-  archivos de contexto no mejoran en general la resolución y suben el costo más
-  de un 20 %. Las instrucciones se siguen; las descripciones generales del
-  repositorio no ayudan.
-- [Guía de memoria de Claude Code](https://code.claude.com/docs/en/memory):
-  menos de 200 líneas; los procedimientos, en skills; las contradicciones se
-  resuelven al azar; lo que tiene que imponerse va en configuración.
+  archivos de contexto no mejoran en general la tasa de resolución y suben el
+  costo de inferencia más de un 20 % en promedio. Las instrucciones se siguen;
+  las descripciones generales del repositorio no ayudan.
+- [Guía de memoria de Claude Code](https://code.claude.com/docs/en/memory#write-effective-instructions):
+  apuntar a menos de 200 líneas por archivo; los procedimientos de varios pasos,
+  en skills; ante instrucciones en conflicto, Claude puede elegir una
+  arbitrariamente; lo que tiene que imponerse va en configuración.
 
 El bloque generado de base-agente (unas 100 líneas) queda igual: achicarlo
 requiere cambiar Herramientas_de_entorno, que comparten otros proyectos. Codex

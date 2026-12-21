@@ -93,25 +93,14 @@
     { "action": "tool.use", "resource": "shell:git reset *--hard*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:git checkout -- *", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:git checkout .", "effect": "deny" },
-    // restore y clean: se vetan solo las variantes que descartan cambios o
-    // borran archivos. Quitar del índice (--staged sin --worktree) y listar
-    // (-n / --dry-run) no se vetan acá. Ojo: la capa local de base-agente las
-    // bloquea igual; para sacar del índice su guía indica `git reset -- <ruta>`.
+    // restore y clean: veto total, sin excepciones. Las reglas por texto no
+    // pueden interpretar las opciones de git (abreviaturas como --work o
+    // --no-dry, --no-staged, grupos de opciones cortas): toda excepción dejaba
+    // pasar alguna variante destructiva (tres revisiones de Codex). Alternativas
+    // no destructivas, permitidas: `git reset -- <ruta>` para sacar del índice;
+    // `git status --ignored` y `git ls-files --others` para listar.
     { "action": "tool.use", "resource": "shell:git restore *", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:git restore --staged *", "effect": "allow" },
-    // Después de cada excepción, vetos amplios a propósito: cualquier W después
-    // de un guion en restore (-W, -qW, -SW, --worktree) y cualquier f o
-    // --no-dry-run en clean. Pueden bloquear de más (p. ej. una ruta con W),
-    // nunca de menos.
-    { "action": "tool.use", "resource": "shell:git restore *-*W*", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:git restore *--worktree*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:git clean *", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:git clean -n*", "effect": "allow" },
-    { "action": "tool.use", "resource": "shell:git clean -dn*", "effect": "allow" },
-    { "action": "tool.use", "resource": "shell:git clean -nd*", "effect": "allow" },
-    { "action": "tool.use", "resource": "shell:git clean --dry-run*", "effect": "allow" },
-    { "action": "tool.use", "resource": "shell:git clean *-*f*", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:git clean *--no-dry-run*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:git stash drop*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:git stash clear*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:git push *--force*", "effect": "deny" },

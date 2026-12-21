@@ -4,6 +4,15 @@
 **Fecha:** Julio 2026
 **Estado:** Diseño aprobado para MVP. Las hipótesis S1/S2 siguen pendientes de validación empírica (Evals A/B, §5.8).
 
+> **Nota de vigencia (2026-12-21):** este es el **diseño inicial v0.2** y se
+> conserva por sus decisiones D1–D6 y su análisis de riesgos. La implementación
+> real es un único proceso Python/FastMCP, no el núcleo Rust con bridge
+> separado de §3–§4: ese stack quedó diferido (ADR-0009) y debe leerse como
+> objetivo diferido. §0, §10 y §11 siguen siendo contexto válido. Para el
+> **mapa vigente del código** leé primero
+> `docs/architecture-for-contributors.md`. Ante cualquier contradicción
+> prevalecen los ADR de `docs/adr/`.
+
 ---
 
 ## 0. Resumen ejecutivo y correcciones a afirmaciones previas

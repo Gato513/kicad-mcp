@@ -1,0 +1,86 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // AGENTS.md oculta el fallback a CLAUDE.md en el mismo directorio
+  // (https://opencode.ai/docs/instructions/#claudemd-fallback). Sin esta
+  // línea, OpenCode no carga las fronteras F1–F5, la Fase 0 ni la DoD.
+  "instructions": ["CLAUDE.md"],
+
+  // Traducción de .claude/settings.json a permisos V2
+  // (https://opencode.ai/docs/permissions/). Gana la ÚLTIMA regla que
+  // coincide: primero la base, después las excepciones. Este archivo y
+  // .opencode/ son de edición humana, como .claude/** en Claude Code.
+  "permissions": [
+    // Base: pedir confirmación ante shell, ediciones y rutas fuera del repo.
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "edit", "resource": "*", "effect": "ask" },
+    { "action": "external_directory", "resource": "*", "effect": "ask" },
+    { "action": "read", "resource": "*", "effect": "allow" },
+
+    // Shell permitido: DoD, Fase 0 y git local (CLAUDE.md §Comandos).
+    { "action": "shell", "resource": "uv sync *", "effect": "allow" },
+    { "action": "shell", "resource": "uv run pytest *", "effect": "allow" },
+    { "action": "shell", "resource": "uv run ruff *", "effect": "allow" },
+    { "action": "shell", "resource": "uv run mypy *", "effect": "allow" },
+    { "action": "shell", "resource": "uv run kicad-mcp *", "effect": "allow" },
+    { "action": "shell", "resource": "python3 scripts/verificar_entorno.py *", "effect": "allow" },
+    { "action": "shell", "resource": "git status *", "effect": "allow" },
+    { "action": "shell", "resource": "git diff *", "effect": "allow" },
+    { "action": "shell", "resource": "git log *", "effect": "allow" },
+    { "action": "shell", "resource": "git add *", "effect": "allow" },
+    { "action": "shell", "resource": "git commit *", "effect": "allow" },
+
+    // Shell prohibido: push (lo decide el humano), borrado recursivo,
+    // dependencias nuevas (F5) y red.
+    { "action": "shell", "resource": "git push *", "effect": "deny" },
+    { "action": "shell", "resource": "rm -rf *", "effect": "deny" },
+    { "action": "shell", "resource": "pip install *", "effect": "deny" },
+    { "action": "shell", "resource": "uv add *", "effect": "deny" },
+    { "action": "shell", "resource": "curl *", "effect": "deny" },
+    { "action": "shell", "resource": "wget *", "effect": "deny" },
+
+    // Edición permitida: código, tests y documentación operativa (cada
+    // cierre de sesión edita BACKLOG y docs/historico/sesiones/).
+    { "action": "edit", "resource": "src/*", "effect": "allow" },
+    { "action": "edit", "resource": "tests/*", "effect": "allow" },
+    { "action": "edit", "resource": "docs/*", "effect": "allow" },
+    { "action": "edit", "resource": "README.md", "effect": "allow" },
+
+    // Normativo: confirmar. El catálogo es la excepción F1 que el agente
+    // actualiza como parte de la DoD.
+    { "action": "edit", "resource": "AGENTS.md", "effect": "ask" },
+    { "action": "edit", "resource": "docs/proceso/*", "effect": "ask" },
+    { "action": "edit", "resource": "docs/specs/*", "effect": "ask" },
+
+    // Edición prohibida: contratos F1, configuración de agentes y dependencias (F5).
+    { "action": "edit", "resource": "docs/specs/toon-v1.md", "effect": "deny" },
+    { "action": "edit", "resource": "docs/specs/restricciones-kicad.md", "effect": "deny" },
+    { "action": "edit", "resource": "docs/specs/fixtures.md", "effect": "deny" },
+    { "action": "edit", "resource": "tests/golden/*", "effect": "deny" },
+    { "action": "edit", "resource": "CLAUDE.md", "effect": "deny" },
+    { "action": "edit", "resource": ".claude/*", "effect": "deny" },
+    { "action": "edit", "resource": "opencode.jsonc", "effect": "deny" },
+    { "action": "edit", "resource": ".opencode/*", "effect": "deny" },
+    { "action": "edit", "resource": "pyproject.toml", "effect": "deny" },
+
+    // Credenciales: ni lectura ni edición.
+    { "action": "read", "resource": "*.env", "effect": "deny" },
+    { "action": "read", "resource": "*.env.*", "effect": "deny" },
+    { "action": "read", "resource": "*.pem", "effect": "deny" },
+    { "action": "read", "resource": "*.key", "effect": "deny" },
+    { "action": "read", "resource": "*secrets/*", "effect": "deny" },
+    { "action": "read", "resource": "~/.ssh/*", "effect": "deny" },
+    { "action": "read", "resource": "~/.aws/credentials", "effect": "deny" },
+    { "action": "read", "resource": "~/.config/gh/hosts.yml", "effect": "deny" },
+    { "action": "read", "resource": "~/.netrc", "effect": "deny" },
+    { "action": "edit", "resource": "*.env", "effect": "deny" },
+    { "action": "edit", "resource": "*.env.*", "effect": "deny" },
+    { "action": "edit", "resource": "*.pem", "effect": "deny" },
+    { "action": "edit", "resource": "*.key", "effect": "deny" },
+    { "action": "edit", "resource": "*secrets/*", "effect": "deny" },
+    { "action": "edit", "resource": "~/.ssh/*", "effect": "deny" },
+    { "action": "edit", "resource": "~/.aws/credentials", "effect": "deny" },
+    { "action": "edit", "resource": "~/.config/gh/hosts.yml", "effect": "deny" },
+    { "action": "edit", "resource": "~/.netrc", "effect": "deny" }
+  ]
+}

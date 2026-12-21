@@ -543,7 +543,7 @@ Resultado: **JSON estructurado**, no un confirm de texto (rompe el límite de
   violaciones sistemáticas de `copper_edge_clearance`" sin parsear texto.
 - **`drc.err_introducidos`/`err_resueltos`/`por_tipo_introducidos` — CAMBIO DE
   SEMÁNTICA (sesión 21, fix F-D3-03,
-  `docs/dogfooding/dogfood3-fricciones.md` F-03).** Hasta sesión 20,
+  `docs/historico/dogfooding/dogfood3-fricciones.md` F-03).** Hasta sesión 20,
   `err_introducidos` era `err_post - err_preexistentes` (resta de totales) —
   el Dogfooding 3 encontró un caso real donde 56 `unconnected_items`
   pre-route fueron reemplazadas por 56 `clearance`/`hole_clearance`/
@@ -697,7 +697,7 @@ entre zonas superpuestas (se expone `priority` pero sin árbitro propio),
 zonas multi-capa en una sola llamada, polígonos >20 vértices o con huecos.
 
 **Workaround `enforce_hole_clearance` (sesión 21, fix F-D3-01,
-`docs/dogfooding/dogfood3-fricciones.md` F-01/F-03,
+`docs/historico/dogfooding/dogfood3-fricciones.md` F-01/F-03,
 `docs/investigacion/21-fill-zones-holes.md`).** El fill de zona de kipy 0.7.1
 podía dejar 0.0000mm de clearance contra agujeros PTH/NPTH o vías de otro net
 (short físico real invisible en el `.kicad_pcb`) — la investigación de sesión
@@ -746,7 +746,7 @@ honesto (futuro). Presupuesto: un IC de ~30 pads ≈ ≤~350 tok; un conector de
 seguido de `[PADS] N` y una línea `num net x,y WxH capa` por pad.
 
 **`get_footprint_neighbors` (sesión 21, P1, F-D3-04
-`docs/dogfooding/dogfood3-fricciones.md`).** Tool de **solo lectura** —
+`docs/historico/dogfooding/dogfood3-fricciones.md`).** Tool de **solo lectura** —
 "qué hay alrededor de un footprint en un radio dado", sin tener que
 reconstruir el mapa a mano con `get_tracks(bbox=)` iterativo (el D3 gastó 35
 min/5 intentos rutéando cerca de J1 exactamente por esto). Reutiliza
@@ -864,7 +864,7 @@ Confirmaciones (≤ 50 tokens):
    `INVALID_PARAMS` con los lib_ids disponibles. La `paleta.kicad_sch` es un
    archivo SEPARADO (no parte de la jerarquía de diseño): sus refs de template
    NO cuentan como colisión ni aparecen en hints de hojas. Ver
-   `docs/guia-paleta.md`. Pick desde librerías del SISTEMA sigue fuera de scope.
+   `docs/guias/guia-paleta.md`. Pick desde librerías del SISTEMA sigue fuera de scope.
 2. **Cableado**: `add_symbol` **coloca**, no conecta. El símbolo nuevo
    sale con todos sus pines como `net=None` (§2 TOON: `">-"`). Conexión
    de pines en `connect_pins` (v0.5).
@@ -957,7 +957,7 @@ categoría `pcb` junto con `add_keepout_zone`, `get_zones`, `fill_zones` y
 reload agnóstico del editor y KiCad 10.0.4 responde `no handler available` a
 peticiones de documento de tipo schematic (spike sesión 12, D-12.4). El
 hazard "tras mutar el sch con KiCad abierto, el humano acepta el aviso de
-recarga" queda documentado (`docs/guia-paleta.md`); no se construye nada para
+recarga" queda documentado (`docs/guias/guia-paleta.md`); no se construye nada para
 `sch`.
 
 **Corrección de alcance (sesión 18, P3.0):** D-12.4 nunca se probó contra el

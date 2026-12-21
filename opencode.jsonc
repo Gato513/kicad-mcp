@@ -47,6 +47,8 @@
     // dependencias nuevas (F5), en cualquier forma de instalarlas.
     { "action": "shell", "resource": "git push *", "effect": "ask" },
     { "action": "shell", "resource": "git merge *", "effect": "ask" },
+    // Cancelar un merge en curso no integra nada.
+    { "action": "shell", "resource": "git merge --abort", "effect": "allow" },
     { "action": "shell", "resource": "gh pr merge *", "effect": "ask" },
     { "action": "shell", "resource": "gh api *merge*", "effect": "ask" },
     { "action": "shell", "resource": "uv add *", "effect": "ask" },
@@ -91,8 +93,24 @@
     { "action": "tool.use", "resource": "shell:git reset *--hard*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:git checkout -- *", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:git checkout .", "effect": "deny" },
+    // restore y clean: se vetan solo las variantes que descartan cambios o
+    // borran archivos. Quitar del índice (--staged sin --worktree) y listar
+    // (-n / --dry-run) no se vetan acá. Ojo: la capa local de base-agente las
+    // bloquea igual; para sacar del índice su guía indica `git reset -- <ruta>`.
     { "action": "tool.use", "resource": "shell:git restore *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git restore --staged *", "effect": "allow" },
+    { "action": "tool.use", "resource": "shell:git restore *--worktree*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git restore -W*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git restore * -W*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git restore -SW*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git restore * -SW*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git restore -WS*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git restore * -WS*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:git clean *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git clean -n*", "effect": "allow" },
+    { "action": "tool.use", "resource": "shell:git clean -dn*", "effect": "allow" },
+    { "action": "tool.use", "resource": "shell:git clean -nd*", "effect": "allow" },
+    { "action": "tool.use", "resource": "shell:git clean --dry-run*", "effect": "allow" },
     { "action": "tool.use", "resource": "shell:git stash drop*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:git stash clear*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:git push *--force*", "effect": "deny" },
@@ -114,6 +132,8 @@
     { "action": "tool.use", "resource": "shell:*/.env", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:*/.env *", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:*.env.*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*.env", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*.env *", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:*.ssh/*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:*.aws/credentials*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:*gh/hosts.yml*", "effect": "deny" },

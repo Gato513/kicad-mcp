@@ -13,8 +13,11 @@ Prepará el cierre del ciclo actual. Unidad o contexto indicado por el usuario: 
    commits del paso 1, si todavía no tiene revisión. Las únicas excepciones son
    las de "No corresponde" de `AGENTS.md` §6 (exploración read-only, reportes,
    typos); si aplicás una, declaralo. La lista de disparadores de §6 sirve para
-   recordar la revisión, no para filtrarla. Ante `MAJOR`/`BLOCKER`, reparar y
-   volver a correr `/codex` sobre el delta antes de seguir.
+   recordar la revisión, no para filtrarla. Ante `MAJOR`/`BLOCKER`, si la
+   reparación cabe en el objetivo y el alcance y queda presupuesto, reparar y
+   volver a correr `/codex` sobre el delta antes de seguir. Si exige ampliar el
+   alcance, una decisión reservada (§3) o ya no queda presupuesto (§11), detener
+   el cierre y devolver la decisión a Gato (`AGENTS.md` §9).
 4. **Reporte de sesión.** Si el ciclo merece uno, redactá o actualizá
    `docs/historico/sesiones/<NN>-reporte.md` con la forma de los reportes
    recientes (p. ej. `52-reporte.md`): resumen ejecutivo, cambios (commits),

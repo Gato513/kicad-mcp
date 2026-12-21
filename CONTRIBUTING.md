@@ -49,7 +49,7 @@ is protected against regressions. This isn't paperwork: it's the
 difference between "I think this is why it breaks" and "I checked, and
 here's what would have proven me wrong." See the isolation of a
 solder-mask bridging defect down to sub-millimeter precision in
-`docs/historico/sesiones/30-reporte.md` for what this looks like in
+`docs/investigacion/30-solder-mask-ant1.md` for what this looks like in
 practice.
 
 **Cross-check against current ADRs before finalizing a design.** Before

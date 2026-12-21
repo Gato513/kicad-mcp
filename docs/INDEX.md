@@ -1,37 +1,33 @@
 # Índice de documentación — kicad-mcp
 
-Mapa de qué leer y cuándo. Generado en la reorganización documental de
-2026-07-24 (ver `docs/historico/analisis/` para el análisis completo que la
-originó). El objetivo: que nadie —humano o agente— necesite abrir
-`docs/historico/` para entender el estado actual del proyecto.
+Mapa de qué leer y cuándo. Reescrito en la reorganización del 2026-12-21
+(rama `chore/limpieza-proyecto`). El objetivo es que nadie, humano o agente,
+necesite abrir `docs/historico/` para entender el estado actual del proyecto.
 
 ## Contexto mínimo para arrancar una sesión de trabajo
 
 En este orden, y solo lo que aplique a la tarea:
 
-1. **`AGENTS.md`** (raíz) — contrato transversal para trabajo multiagente:
-   roles, autoridad, independencia, ciclo de objetivo y handoffs. Su autoridad
-   operativa detallada es
-   **`docs/proceso/FLUJO-HIBRIDO-MULTIAGENTE-v2.md`**. Leer cuando la
-   herramienta lo cargue como instrucciones del repositorio; no es requisito
-   para una tarea humana que no involucra agentes.
-2. **`CLAUDE.md`** (raíz) — siempre para el ejecutor Claude Code. Es su
-   contrato específico: comandos, fronteras F1–F5, reglas de código,
-   Definition of Done. Se auto-carga.
-3. **`hoja-de-ruta-v5.md`** (raíz) — hoja de ruta estratégica vigente.
-4. **`docs/BACKLOG.md`** — pendientes priorizados, para no reabrir un ítem ya
-   conocido como investigación nueva.
-5. El **prompt/brief específico** de la tarea que te haya dado el humano.
+1. **`AGENTS.md`** (raíz): contrato transversal de trabajo multiagente (roles,
+   autoridad, independencia, ciclo de objetivo, handoffs). Su detalle
+   operativo está en **`docs/proceso/FLUJO-HIBRIDO-MULTIAGENTE-v2.md`**.
+2. **`CLAUDE.md`** (raíz): contrato técnico del ejecutor (comandos, fronteras
+   F1–F5, reglas de código, Definition of Done). Claude Code lo carga solo.
+   En OpenCode lo carga `opencode.jsonc` (`instructions`), porque un
+   `AGENTS.md` en el mismo directorio oculta el fallback a `CLAUDE.md`.
+3. **`docs/ROADMAP.md`**: hoja de ruta v5, la dirección estratégica vigente.
+4. **`docs/BACKLOG.md`**: pendientes priorizados, para no reabrir un ítem ya
+   conocido como si fuera una investigación nueva.
+5. El **prompt o brief específico** de la tarea que haya dado el humano.
 
-Eso alcanza para el 90% de las sesiones. Lo demás es "bajo demanda":
+Eso alcanza para el 90 % de las sesiones. Lo demás se lee bajo demanda:
 
 | Si vas a... | Leé |
 |---|---|
-| Tocar o agregar una tool MCP | `docs/specs/tool-catalog.md` (contrato F3 — actualizar en el mismo commit) |
-| Tocar el encoder TOON o el delta | `docs/specs/toon-v1.md` (contrato F1 — nunca editar sin aprobación) |
-| Cuestionar o extender una decisión existente | `docs/DECISIONES.md` → el ADR puntual referenciado |
-| Entrar a un módulo que no conocés | `docs/arquitectura.md` |
-| Sos colaborador externo y necesitás onboarding en inglés | `docs/architecture-for-contributors.md` (opcional, no reemplaza lo de arriba) |
+| Tocar o agregar una tool MCP | `docs/specs/tool-catalog.md` (contrato F3; actualizar en el mismo commit) |
+| Tocar el encoder TOON o el delta | `docs/specs/toon-v1.md` (contrato F1; nunca editar sin aprobación) |
+| Cuestionar o extender una decisión existente | `docs/DECISIONES.md` y después el ADR puntual referenciado |
+| Entrar a un módulo que no conocés | `docs/architecture-for-contributors.md` (mapa vigente del código); `docs/arquitectura.md` para el diseño original y su porqué |
 | Toparte con un término de dominio EDA dudoso | `docs/glosario.md` |
 | Verificar límites técnicos de KiCad | `docs/specs/restricciones-kicad.md` |
 | Correr tests `integration_gui`/`integration_gui_slow` a mano | `docs/guias/pruebas-gui.md` |
@@ -39,83 +35,74 @@ Eso alcanza para el 90% de las sesiones. Lo demás es "bajo demanda":
 | Tocar `route_board`, `fill_zones` o `add_zone` | `docs/adr/0012-route-board-persist-contract.md` + `docs/investigacion/23-fd4-02.md` (obligatorios, ver DoD) |
 | Reconstruir *por qué* se tomó una decisión o por qué falló algo | `docs/historico/` (ver mapa abajo) |
 
+## Entorno de desarrollo con agentes (OpenCode)
+
+| Archivo | Qué es |
+|---|---|
+| `opencode.jsonc` | Config de proyecto: carga `CLAUDE.md` como instrucción; permisos sin bloqueos duros salvo credenciales (lo sensible pide confirmación) |
+| `.opencode/commands/fase-0.md` | `/fase-0`: verificación de entorno obligatoria al iniciar sesión |
+| `.opencode/commands/cierre.md` | `/cierre`: handoff §13, BACKLOG/reporte y recordatorio de la auditoría de Codex |
+| `.agents/skills/verificar-dod/` | Skill: los controles de la Definition of Done, iguales a la CI |
+| `.agents/skills/preparar-kicad-vivo/` | Skill: checklist para corridas contra KiCad vivo, Freerouting y el JDK |
+
 ## Documentos activos (conocimiento vigente)
 
 | Archivo | Qué es | Mantenido por |
 |---|---|---|
-| `AGENTS.md` | Contrato transversal de coordinación multiagente: roles, autoridad, independencia, handoffs | Humano, tras cada sesión que cambie reglas de coordinación |
-| `docs/proceso/FLUJO-HIBRIDO-MULTIAGENTE-v2.md` | Único protocolo operativo vigente de coordinación multiagente | Humano, cuando cambie el flujo operativo |
-| `docs/proceso/JUICIO-CRUZADO-CODEX-v1.md` | Variante intensiva opcional de la revisión independiente (dos jueces Codex ciegos, excepción §13 del flujo) | Humano, cuando cambie el protocolo |
-| `docs/proceso/TRIAGE-SISTEMICO-DE-HALLAZGOS-v1.md` | Criterio de clasificación de hallazgos por causa raíz y de selección de fix (no es un protocolo ni abre ciclo) | Humano, cuando cambie el criterio |
-| `docs/proceso/DELEGACION-A-SUBAGENTES-v1.md` | Disciplina operativa del Escritor al usar subagentes (no es un rol nuevo) | Humano, cuando cambie la disciplina |
-| `CLAUDE.md` | Contrato del ejecutor Claude Code | Humano, tras cada sesión que cambie reglas |
-| `README.md` | Punto de entrada, quickstart, mapa de estructura | Humano/agente al DoD |
-| `docs/CONTEXT.md` | Visión consolidada del sistema y riesgos | Humano |
+| `AGENTS.md` | Contrato de coordinación multiagente | Humano, cuando cambian las reglas de coordinación |
+| `CLAUDE.md` | Contrato técnico del ejecutor | Humano (el agente lo edita con aprobación explícita) |
+| `README.md` / `README.es.md` | Entrada pública (el español es un resumen deliberado, no una traducción línea a línea) | Humano/agente al DoD |
+| `CONTRIBUTING.md` | Guía para colaboradores externos | Humano/agente |
+| `docs/proceso/FLUJO-HIBRIDO-MULTIAGENTE-v2.md` | Único protocolo operativo de coordinación | Humano |
+| `docs/proceso/JUICIO-CRUZADO-CODEX-v1.md` | Variante opcional de doble juicio Codex (excepción §13 del flujo) | Humano |
+| `docs/proceso/TRIAGE-SISTEMICO-DE-HALLAZGOS-v1.md` | Criterio de clasificación de hallazgos y de selección de fix | Humano |
+| `docs/proceso/DELEGACION-A-SUBAGENTES-v1.md` | Disciplina del Escritor al delegar en subagentes | Humano |
+| `docs/ROADMAP.md` | Hoja de ruta v5: dirección estratégica de Fase 4 y estado de su secuencia | Humano/agente |
+| `docs/BACKLOG.md` | Pendientes priorizados, más un índice de una línea de los cerrados | Humano/agente |
+| `docs/CONTEXT.md` | Síntesis del sistema: fases, principios, decisiones vigentes, riesgos | Humano |
 | `docs/DECISIONES.md` | Índice de ADR + decisiones vigentes no formalizadas | Humano/agente |
-| `docs/ROADMAP.md` | Puente documental e historial del ciclo; no es la dirección vigente | Humano/agente |
-| `hoja-de-ruta-v5.md` | Dirección estratégica vigente | Humano/agente |
-| `docs/BACKLOG.md` | Pendientes priorizados | Humano/agente |
-| `docs/arquitectura.md` | Diseño del sistema v0.2, principios, riesgos de fondo | Estable, rara vez cambia |
-| `docs/architecture-for-contributors.md` | Onboarding en inglés para colaboradores externos: topología real (verificada contra código), taxonomía de tools, guía de ADRs | Humano/agente, ciclo 34c |
+| `docs/architecture-for-contributors.md` | Mapa vigente del código, verificado contra `src/` (inglés) | Humano/agente |
+| `docs/arquitectura.md` | Diseño inicial v0.2: decisiones D1–D6 y riesgos de fondo (§3–§4 diferidos, ver ADR-0009) | Estable |
 | `docs/glosario.md` | Dominio EDA/KiCad | Estable |
-| `docs/componentes-pcb.md` | Referencia del PCB de prueba (202 comp.) | Estable |
-| `docs/guias/guia-paleta.md` | Protocolo humano: paleta de símbolos para `add_symbol` | Humano |
-| `docs/guias/pruebas-gui.md` | Protocolo manual de tests `integration_gui`/`integration_gui_slow` | Humano |
-| `docs/specs/*.md` | **Contratos** (TOON, catálogo de tools, restricciones, fixtures) — frontera F1/F3 | El agente actualiza el catálogo como parte del DoD; el resto no se edita sin aprobación |
-| `docs/adr/*.md` | Decisiones de arquitectura, una por archivo | Se agregan, nunca se editan retroactivamente |
-| `docs/investigacion/*.md` | Investigaciones de causa raíz (P4.0-style), referenciadas desde ADR/specs — lectura obligatoria antes de re-hipotetizar sobre un bug ya investigado | Se agregan por sesión, no se editan retroactivamente |
-| `docs/analisis/40-dt1-caracterizacion.md` | Caracterización canónica de DT1 y autorización de Slice 1 | Histórico de decisión, base para recaracterizar DT1 |
-| `docs/analisis/CONTEXTO_CHAT.md` | Handoff previo a sesión 40; su cierre lo declara obsoleto después de esa sesión | Histórico, no fuente viva |
+| `docs/componentes-pcb.md` | Referencia del PCB de prueba (202 componentes) | Estable |
+| `docs/guias/*.md` | Protocolos humanos: paleta de símbolos y pruebas GUI | Humano |
+| `docs/specs/*.md` | **Contratos** (TOON, catálogo de tools, restricciones, fixtures); frontera F1/F3 | El agente solo actualiza el catálogo como parte del DoD |
+| `docs/adr/*.md` | Decisiones de arquitectura, una por archivo | Se agregan; no se reescriben retroactivamente |
+| `docs/investigacion/*.md` | Investigaciones de causa raíz; lectura obligatoria antes de volver a hipotetizar sobre un bug ya investigado | Se agregan por sesión |
+| `docs/analisis/auditoria-contratos-bridge.md` | Auditoría viva de contratos de escritura del bridge (D-34a.1) | Humano/agente |
+| `docs/analisis/validation-suite-sintesis-A-B-C.md` | Síntesis de la Validation Suite A+B+C, citada por el README | Estable |
+| `docs/analisis/manual-desarrollo-ia-software.md` | Manual metodológico portable | Humano |
+| `validation-suite/` | Placas de validación A/B/C con ground truth y métricas | Por sesión de validación |
 
-Coordinación multiagente vigente:
+## `docs/historico/`: evidencia del proceso, no operativa
 
-- `AGENTS.md` — autoridad institucional.
-- `docs/proceso/FLUJO-HIBRIDO-MULTIAGENTE-v2.md` — protocolo operativo.
-- `docs/proceso/JUICIO-CRUZADO-CODEX-v1.md` — variante opcional de doble juicio, sólo por pedido explícito sobre unidades de riesgo alto.
-- `docs/proceso/TRIAGE-SISTEMICO-DE-HALLAZGOS-v1.md` — criterio de clasificación y de fix, se aplica dentro del trabajo normal, no abre nada.
-- `docs/proceso/DELEGACION-A-SUBAGENTES-v1.md` — disciplina del Escritor al delegar, no un rol ni un protocolo nuevo.
+No hace falta leer esto para trabajar hoy. Sirve para arqueología: entender
+por qué se tomó una decisión, qué se probó y falló, o reconstruir el contexto
+exacto de un bug ya cerrado. **Los archivos históricos no se reescriben:** sus
+rutas internas reflejan el momento en que se escribieron.
 
-## `docs/historico/` — evidencia del proceso, no operativo
-
-No hace falta leer esto para trabajar hoy. Sirve para *arqueología*: entender
-por qué una decisión se tomó, qué se probó y falló, o reconstruir el
-contexto exacto de un bug ya cerrado.
-
-| Carpeta | Contenido |
+| Ruta | Contenido |
 |---|---|
-| `sesiones/` | 24 reportes de sesión (01–24, incluye 16b, 19b–19e) |
-| `prompts/` | Prompts de sesión y de dogfooding — evidencia de cómo evolucionó el proceso de trabajo, no plantillas reutilizables |
+| `sesiones/` | Reportes de sesión 01–52 (no todas las sesiones tienen reporte; incluye sub-sesiones como 16b, 19b–19e, 31b–31c, 32b–32d y 34a–34d) |
+| `prompts/` | Prompts de sesión y de dogfooding; evidencia de cómo evolucionó el proceso, no plantillas |
+| `analisis/` | Análisis de checkpoints cerrados: estado/backlog (sesión 08), caracterizaciones DT1 (40, 42), auditoría técnica integral y retrospectiva metodológica (2026-08), chequeo de honestidad del README, handoff `CONTEXTO_CHAT` (pre-sesión 40) y el briefing de la reorganización del 2026-07-24 |
 | `auditorias/` | Auditorías puntuales pre-sesión (PRE-06, PRE-07) |
-| `analisis/` | Análisis de estado/backlog de checkpoints intermedios (sesión 08) y la preparación inicial del repo para Claude Code |
-| `roadmaps/` | Hojas de ruta v2, v3 y v4 archivadas (v4: `docs/historico/roadmaps/hoja-de-ruta-v4.md`); la vigente es `hoja-de-ruta-v5.md` en la raíz |
-| `dogfooding/` | Logs de fricciones de las 4 rondas de dogfooding (D1–D4) + brief del proyecto de referencia (despertador ATtiny85) |
-| `piloto-multiagente/S47-S48/` | Evidencia congelada del piloto S47–S48: contratos, paquetes, revisiones, resultados y manifiestos; no es normativa ni plantilla operativa |
-| `CONTEXT-v7.md` | El handoff monolítico previo a esta reorg — post-sesión 24, fuente de la consolidación de 2026-07-24 en `docs/CONTEXT.md` + `DECISIONES`/`ROADMAP`/`BACKLOG`. (Reemplaza a `CONTEXT-v3.md`, congelado en sesión 19e, que el arquitecto retiró al entregar v7.) |
+| `roadmaps/` | Hojas de ruta v2, v3 y v4, y el historial de Fases 1–3 (`ROADMAP-historial-fases-1-3.md`, el antiguo `docs/ROADMAP.md`) |
+| `spikes/` | Spikes versionados: autorouting D-R11 (sesión 13, origen de `bridge/autoroute.py`), barrido de solder mask (sesión 30), instrumentación F-D5-01 (sesión 32c) y el spike kicad-skip (sesión 06) |
+| `dogfooding/` | Logs de fricciones D1–D4 + brief del proyecto de referencia (despertador ATtiny85) |
+| `drafts/` | Borradores técnicos de la sesión 35 |
+| `piloto-multiagente/S47-S48/` | Evidencia congelada del piloto S47–S48; no es normativa ni plantilla |
+| `BACKLOG-cerrados.md` | Texto completo de las entradas cerradas que se sacaron de `docs/BACKLOG.md` |
+| `CONTEXT-cronologia-fases-3-4.md` | Narrativa sesión por sesión (30–34c) y cierre de Fase 3, sacada de `docs/CONTEXT.md` |
+| `CONTEXT-v7.md` | Handoff monolítico post-sesión 24, fuente de la consolidación de 2026-07-24 |
 
-Nota: `investigacion/` **no** está bajo `historico/` — vive en
-`docs/investigacion/` (ver tabla de arriba) porque `docs/adr/0012` y
-`docs/specs/tool-catalog.md` (ambos contratos F1/nunca-editados-retroactivamente)
-ya la referencian como lectura obligatoria, no como archivo. Un movimiento
-anterior de esta misma reorg la había anidado bajo `historico/`, rompiendo
-esas referencias — corregido.
+**Regla:** si vas a citar algo de `historico/` en una decisión activa, promové
+el resumen a `DECISIONES.md`, `ROADMAP.md` o `BACKLOG.md` y dejá el puntero. No
+repitas el detalle completo fuera de `historico/`.
 
-**Regla:** si estás por citar algo de `historico/` en una decisión activa,
-promové el resumen a `DECISIONES.md`/`ROADMAP.md`/`BACKLOG.md` y dejá el
-puntero — no repitas el detalle completo fuera de `historico/`.
+## Trabajo futuro (no hacer todavía)
 
-Para el cierre de DT1 Slice 1, ver
-`docs/historico/sesiones/41-reporte.md` (sesión 41, PR #13, merge
-`8d3696b890b4719ef19a96db26735b25da0214b5`).
-
-## Trabajo futuro fuera de esta reorg (no hacer todavía)
-
-- `docs/metodologia/`: consolidar de `historico/prompts/` y `historico/sesiones/`
-  los patrones que funcionaron/fallaron en el proceso de trabajo asistido por
-  IA — es un objetivo secundario declarado del proyecto, pendiente de
-  suficiente evidencia acumulada. Distinto de `AGENTS.md`: esto sería
-  investigación/consolidación metodológica general, no el contrato operativo
-  de coordinación multiagente del proyecto.
-- La coordinación transversal entre roles (arquitecto de chat, que no
-  escribe código, y agente ejecutor Claude Code, que sí escribe código) ya
-  no se consolida dentro de `CLAUDE.md`: vive en `AGENTS.md`, que separa
-  esos roles institucionalmente.
+- `docs/metodologia/`: consolidar, a partir de `historico/prompts/` y
+  `historico/sesiones/`, los patrones que funcionaron o fallaron en el trabajo
+  asistido por IA. Es un objetivo secundario del proyecto y espera evidencia
+  suficiente. No es lo mismo que `AGENTS.md`, que es el contrato operativo.

@@ -11,7 +11,11 @@ Uso:  /usr/bin/python3 01_export_dsn.py <src.kicad_pcb> <out.dsn> [margin_mm]
 NO es dependencia del proyecto: corre con el python del sistema que trae KiCad,
 como proceso hijo (igual que kicad-cli). Ver informe.md §caminos.
 """
-import sys, os, time
+
+import os
+import sys
+import time
+
 import pcbnew
 
 FROM_MM = pcbnew.FromMM  # mm -> nm (int)
@@ -50,7 +54,7 @@ def main():
     margin = float(sys.argv[3]) if len(sys.argv) > 3 else 5.0
     board = pcbnew.LoadBoard(src)
     if has_outline(board):
-        print(f"[export] contorno Edge.Cuts ya presente")
+        print("[export] contorno Edge.Cuts ya presente")
     else:
         w, h = draw_outline(board, margin)
         pcbnew.SaveBoard(src, board)  # persiste el contorno en el mismo archivo

@@ -53,7 +53,7 @@ directamente**: tras `--refill-zones --save-board`, se parsea el
 `filled_polygon` de la zona GND en B.Cu y se calcula la distancia mínima
 del centro de ANT1 al borde del fill (`d_fill`), usando distancia
 **punto-a-segmento** (no punto-a-vértice — ver nota metodológica abajo).
-Harness versionado en `scratchpad/solder-mask/sweep.py` (decisión del
+Harness versionado en `docs/historico/spikes/solder-mask/sweep.py` (decisión del
 arquitecto: a diferencia de sesión 26, este queda disponible para
 sesiones futuras).
 

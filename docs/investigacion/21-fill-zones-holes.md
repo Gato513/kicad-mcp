@@ -3,7 +3,7 @@
 **Sesión 21**, Fase A de la Tarea 21.1. Objetivo: entender el pipeline de
 fill de zona de kicad-mcp y determinar la causa raíz de "clearance
 0.0000mm contra agujeros PTH/NPTH" reportado en el Dogfooding 3
-(`docs/dogfooding/dogfood3-fricciones.md`, F-01/F-03), para diseñar el fix
+(`docs/historico/dogfooding/dogfood3-fricciones.md`, F-01/F-03), para diseñar el fix
 correcto (pipeline propio vs workaround post-fill vs limitación de kipy).
 
 Entorno: KiCad **10.0.4** vivo (proyecto `gui-test-project`, copia de

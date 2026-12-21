@@ -243,7 +243,7 @@ Tras la verificación, cada hallazgo queda en uno de tres estados:
 
 | Estado | Criterio | Consecuencia |
 |---|---|---|
-| `VERIFICADO` | La evidencia propia lo sostiene. | Entra a la reparación única si es `MAJOR`. |
+| `VERIFICADO` | La evidencia propia lo sostiene. | Entra a la reparación si es `MAJOR` o `BLOCKER` y cabe en el alcance (§11). |
 | `REFUTADO` | La evidencia propia lo desmiente. | Se registra con la evidencia. No se toca el código. |
 | `NO_DECIDIBLE` | La evidencia disponible no alcanza. | `MAJOR`/`BLOCKER` → Gato. `MINOR`/`NOTE` → deuda registrada. |
 
@@ -253,7 +253,7 @@ que un `CONFIRMADO`: la corroboración prioriza, la evidencia decide.
 Refutar un hallazgo no cambia el veredicto compuesto. Claude Code no se
 aprueba a sí mismo (`AGENTS.md` §4): entrega el veredicto compuesto junto con
 las refutaciones y su evidencia, y el cierre lo decide quien ya lo decide hoy
-(flujo v2 §6, o Gato ante `BLOQUEAR`).
+(flujo v2 §6; Gato ante una escalada del §10).
 
 ## 10. Veredicto compuesto
 
@@ -271,10 +271,10 @@ ni ningún estado importado.
 Máxima severidad, y no "acuerdo necesario para actuar", es deliberado: si un
 solo juez ve un `MAJOR` y el veredicto compuesto fuera `APROBAR`, el juicio
 doble sería más permisivo que la revisión ordinaria de un solo Codex (flujo
-v2 §§5-7), donde ese mismo `MAJOR` habría disparado la reparación única
-(§7). Un control adicional no puede debilitar el control que reemplaza.
+v2 §§5-7), donde ese mismo `MAJOR` habría disparado la reparación (§7). Un control adicional no puede debilitar el control que reemplaza.
 
-Escalan a Gato, además de todo `BLOQUEAR`:
+Escalan a Gato, además de un `BLOQUEAR` cuya corrección no cabe en el alcance
+o exige una decisión reservada (§11):
 
 - `DIVERGENCIA_MAXIMA`: un juez aprueba y el otro bloquea la misma unidad.
 - Toda `CONTRADICCIÓN` del §8, cualquiera sea el veredicto compuesto.
@@ -283,36 +283,40 @@ Escalan a Gato, además de todo `BLOQUEAR`:
 La escalada entrega las dos salidas literales y la evidencia propia. Claude
 Code no propone cuál juez tiene razón.
 
-## 11. Una sola reparación y re-juicio acotado
+## 11. Reparación y re-juicio acotado
 
-Rige sin cambios el tope de `AGENTS.md` §9 y del flujo v2 §7: **una sola
-reparación acotada**. Este protocolo no compra una ronda extra por tener dos
-jueces.
+Rige el régimen de `AGENTS.md` §9 y del flujo v2 §7: las reparaciones siguen
+mientras haya hallazgos `MAJOR`/`BLOCKER` dentro del objetivo y el alcance y
+quede presupuesto (`AGENTS.md` §11). Este protocolo no agrega rondas propias:
+cada ronda es un re-juicio sobre el delta.
 
 ```text
-Veredicto compuesto APROBAR_CON_CAMBIOS
-→ Claude Code verifica cada MAJOR contra el código (§9)
+Veredicto compuesto APROBAR_CON_CAMBIOS o BLOQUEAR
+→ Claude Code verifica cada MAJOR/BLOCKER contra el código (§9)
 → Claude confirma que la reparación cabe en el objetivo
-→ Claude Code repara sólo los MAJOR en estado VERIFICADO
+→ Claude Code repara sólo los hallazgos en estado VERIFICADO
 → Re-juicio acotado sobre el delta
 ```
 
-`NOTE` y `MINOR` no abren reparación. `REFUTADO` no se repara. `BLOQUEAR` no
-va a reparación: va a Gato.
+`NOTE` y `MINOR` no abren reparación. `REFUTADO` no se repara. Un `BLOQUEAR`
+cuya corrección cabe en el alcance se repara. Si exige una decisión reservada
+(`AGENTS.md` §3) o cambia el scope, va a Gato.
 
 El re-juicio recibe **sólo el delta de la corrección**, no la unidad completa:
 dos invocaciones nuevas de `mcp__codex__codex` en paralelo, mismos M1 y M2,
 mismo sandbox y política, con un prompt que contiene el delta exacto
-(`git diff <HEAD_juicio>..<HEAD_reparación>`), la lista de `MAJOR` que el
-delta pretende cerrar, los criterios de aceptación originales, y la
-instrucción explícita de juzgar sólo si el delta cierra esos `MAJOR` y si
-introduce defectos nuevos dentro del delta — sin volver a revisar la base.
+(`git diff <HEAD_juicio>..<HEAD_reparación>`), la lista de hallazgos `MAJOR`
+y `BLOCKER` que el delta pretende cerrar, los criterios de aceptación
+originales, y la instrucción explícita de juzgar sólo si el delta cierra cada
+uno de esos hallazgos y si introduce defectos nuevos dentro del delta — sin
+volver a revisar la base.
 
 El re-juicio usa la misma plantilla, la misma reconciliación y la misma tabla
-de composición. Si el veredicto compuesto del re-juicio no es `APROBAR`
-—persiste un `MAJOR`, aparece un `BLOCKER` o cambia el scope— el resultado es
-`BLOQUEAR` y decide Gato. No hay segunda reparación ni se reinicia el ciclo
-(`AGENTS.md` §9, flujo v2 §7).
+de composición. Si el veredicto compuesto del re-juicio no es `APROBAR`, se
+repara el nuevo delta mientras los hallazgos caigan dentro del alcance y quede
+presupuesto. Si cambia el scope, aparece una decisión reservada o se agota el
+presupuesto, decide Gato. No se reinicia el ciclo completo (`AGENTS.md` §9,
+flujo v2 §7).
 
 Gato puede autorizar, en el §4, que el re-juicio corra con un solo juez para
 una unidad `R1` de riesgo alto, por costo. Si lo hace, el re-juicio queda
@@ -379,14 +383,15 @@ entrada nueva — no como una corrida de juicio cruzado.
 
 1. No autoriza commit, push, PR ni merge. Rige la política ordinaria:
    `AGENTS.md` §3 y el DoD 6 de `CLAUDE.md` — commit convencional en rama de
-   trabajo, nunca push; el humano revisa y publica. Un `APROBAR` compuesto es
+   trabajo; push, PR y merge solo con autorización explícita del humano. Un `APROBAR` compuesto es
    un veredicto de revisión, no una autorización de entrega.
 2. No hay tercer juez, ni subagente de Claude arbitrando entre A y B.
 3. No se lanza el segundo juez después de leer al primero, ni con
    `codex-reply`.
 4. No se edita nada entre el lanzamiento y la recepción de ambos veredictos.
 5. No se reescribe, completa ni resume la salida de un juez.
-6. No hay segunda reparación, ni tercera pasada de jueces.
+6. No hay tercer juez. Las rondas de reparación siguen `AGENTS.md` §9 (alcance
+   y presupuesto), no un tope propio de este protocolo.
 7. Una aprobación no cubre una unidad que cambió después (`AGENTS.md` §4).
 8. Haberlo corrido una vez no obliga ni habilita a correrlo por defecto
    (flujo v2 §13).

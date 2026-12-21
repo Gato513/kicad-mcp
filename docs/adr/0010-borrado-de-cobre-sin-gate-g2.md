@@ -4,7 +4,7 @@
 
 ## Contexto
 
-El Dogfooding Etapa 1 (`docs/sesiones/dogfood-fricciones.md`, F-08) demostró
+El Dogfooding Etapa 1 (`docs/historico/dogfooding/dogfood-fricciones.md`, F-08) demostró
 que la superficie de mutación era **solo aditiva** (`move_footprint`,
 `add_track`, `add_via`, `add_symbol`): un track mal ruteado era permanente
 desde las tools. Sin borrado, el loop `save → DRC → corregir` no cierra —

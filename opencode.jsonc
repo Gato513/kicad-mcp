@@ -1,0 +1,82 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // AGENTS.md oculta el fallback a CLAUDE.md en el mismo directorio
+  // (https://opencode.ai/docs/instructions/#claudemd-fallback). Sin esta
+  // línea, OpenCode no carga las fronteras F1–F5, la Fase 0 ni la DoD.
+  "instructions": ["CLAUDE.md"],
+
+  // Traducción de .claude/settings.json a permisos V2
+  // (https://opencode.ai/docs/permissions/). Gana la ÚLTIMA regla que
+  // coincide: primero la base, después las excepciones. Sin "deny" salvo
+  // credenciales (decisión de Gato, 2026-12-21): lo sensible pide
+  // confirmación ("ask") y no bloquea el flujo.
+  "permissions": [
+    // Base: pedir confirmación ante shell, ediciones y rutas fuera del repo.
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "edit", "resource": "*", "effect": "ask" },
+    { "action": "external_directory", "resource": "*", "effect": "ask" },
+    { "action": "read", "resource": "*", "effect": "allow" },
+
+    // Shell permitido: DoD, Fase 0 y git local (CLAUDE.md §Comandos).
+    { "action": "shell", "resource": "uv sync *", "effect": "allow" },
+    { "action": "shell", "resource": "uv run pytest *", "effect": "allow" },
+    { "action": "shell", "resource": "uv run ruff *", "effect": "allow" },
+    { "action": "shell", "resource": "uv run mypy *", "effect": "allow" },
+    { "action": "shell", "resource": "uv run kicad-mcp *", "effect": "allow" },
+    { "action": "shell", "resource": "python3 scripts/verificar_entorno.py *", "effect": "allow" },
+    { "action": "shell", "resource": "git status *", "effect": "allow" },
+    { "action": "shell", "resource": "git diff *", "effect": "allow" },
+    { "action": "shell", "resource": "git log *", "effect": "allow" },
+    { "action": "shell", "resource": "git add *", "effect": "allow" },
+    { "action": "shell", "resource": "git commit *", "effect": "allow" },
+
+    // Push, borrado recursivo, dependencias nuevas (F5) y red por shell
+    // caen en la base "ask": los confirma el humano en el momento.
+
+    // Herramientas web: en .claude/settings.json WebFetch no estaba permitido
+    // (o sea, pedía confirmación). La base V2 las permite, así que se fija "ask".
+    { "action": "webfetch", "resource": "*", "effect": "ask" },
+    { "action": "websearch", "resource": "*", "effect": "ask" },
+
+    // Edición permitida: la de .claude/settings.json (src, tests, docs/adr,
+    // README) más los dos archivos que edita cada cierre de sesión
+    // (BACKLOG y reporte en docs/historico/sesiones/, ver S51/S52). El resto
+    // de docs/ pide confirmación.
+    { "action": "edit", "resource": "src/*", "effect": "allow" },
+    { "action": "edit", "resource": "tests/*", "effect": "allow" },
+    { "action": "edit", "resource": "docs/adr/*", "effect": "allow" },
+    { "action": "edit", "resource": "docs/BACKLOG.md", "effect": "allow" },
+    { "action": "edit", "resource": "docs/historico/sesiones/*", "effect": "allow" },
+    { "action": "edit", "resource": "README.md", "effect": "allow" },
+
+    // Contratos F1 (specs, goldens), CLAUDE.md, AGENTS.md, docs/proceso,
+    // pyproject.toml (F5) y la configuración de agentes caen en la base "ask":
+    // los edita el agente con la aprobación explícita del humano. Los goldens
+    // (F1), los gates (F2) y la taxonomía de errores (F3) necesitan su "ask"
+    // explícito porque tests/* y src/* están permitidos arriba.
+    { "action": "edit", "resource": "tests/golden/*", "effect": "ask" },
+    { "action": "edit", "resource": "src/kicad_mcp/gates/*", "effect": "ask" },
+    { "action": "edit", "resource": "src/kicad_mcp/errors.py", "effect": "ask" },
+
+    // Credenciales: ni lectura ni edición.
+    { "action": "read", "resource": "*.env", "effect": "deny" },
+    { "action": "read", "resource": "*.env.*", "effect": "deny" },
+    { "action": "read", "resource": "*.pem", "effect": "deny" },
+    { "action": "read", "resource": "*.key", "effect": "deny" },
+    { "action": "read", "resource": "*secrets/*", "effect": "deny" },
+    { "action": "read", "resource": "~/.ssh/*", "effect": "deny" },
+    { "action": "read", "resource": "~/.aws/credentials", "effect": "deny" },
+    { "action": "read", "resource": "~/.config/gh/hosts.yml", "effect": "deny" },
+    { "action": "read", "resource": "~/.netrc", "effect": "deny" },
+    { "action": "edit", "resource": "*.env", "effect": "deny" },
+    { "action": "edit", "resource": "*.env.*", "effect": "deny" },
+    { "action": "edit", "resource": "*.pem", "effect": "deny" },
+    { "action": "edit", "resource": "*.key", "effect": "deny" },
+    { "action": "edit", "resource": "*secrets/*", "effect": "deny" },
+    { "action": "edit", "resource": "~/.ssh/*", "effect": "deny" },
+    { "action": "edit", "resource": "~/.aws/credentials", "effect": "deny" },
+    { "action": "edit", "resource": "~/.config/gh/hosts.yml", "effect": "deny" },
+    { "action": "edit", "resource": "~/.netrc", "effect": "deny" }
+  ]
+}

@@ -1,11 +1,11 @@
 # ADR-0014 — `@mutating_tool`: decorador de guardas de entrada para tools mutantes
 
 **Fecha:** 2026-08-05 · **Estado:** aceptado · **Fuente:** sesión 39 (DT2 del
-backlog, `docs/analisis/auditoria-tecnica-integral-2026-08.md` M1)
+backlog, `docs/historico/analisis/auditoria-tecnica-integral-2026-08.md` M1)
 
 ## Contexto
 
-`docs/analisis/auditoria-tecnica-integral-2026-08.md` (DT2) registró que el
+`docs/historico/analisis/auditoria-tecnica-integral-2026-08.md` (DT2) registró que el
 preámbulo transversal de las tools mutantes de `tools/pcb.py` está repetido
 a mano en cada una. El costo no es el LOC: sin un lugar único donde vivan
 esas políticas, cada una se aplica o se olvida por memoria del autor. La

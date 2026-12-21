@@ -117,7 +117,7 @@ el `.kicad_pcb`, y el estado vivo terminó idéntico al inicial.
 
 ## 3. Corrección de alcance de D-12.4
 
-D-12.4 (sesión 12, `docs/guia-paleta.md:125`) concluyó que **"no hay recarga
+D-12.4 (sesión 12, `docs/guias/guia-paleta.md:125`) concluyó que **"no hay recarga
 automática en KiCad 10"**, citando que `Schematic.revert()` es
 `versionadded 0.7.0` (mapea a KiCad 11) y que KiCad 10.0.4 responde
 `no handler available` a peticiones sobre documentos de tipo **schematic**.

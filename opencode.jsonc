@@ -12,11 +12,16 @@
   // equivoca una vez, ¿se puede deshacer?». Si no se puede, va acá.
   //
   // Capas:
-  //   1. Este archivo (versionado): fronteras F1–F5, configuración de agentes,
-  //      credenciales y una red mínima para clones sin `entorno aplicar`.
-  //   2. .opencode/opencode.jsonc (lo genera `entorno aplicar`, local): bloquea
-  //      lo irreversible (git reset --hard, clean, push forzado, add -A…) y pide
-  //      confirmación para push, merge y dependencias. Se carga después y gana.
+  //   - Este archivo (versionado; editarlo pide confirmación): fronteras F1–F5,
+  //     acciones reservadas a Gato (AGENTS.md §3) y, en "policies", los vetos.
+  //   - .opencode/opencode.jsonc (lo genera `entorno aplicar`, local): agrega
+  //     las reglas de base-agente y engram. Sus "permissions" se cargan después
+  //     de las de acá, pero sus "policies" tienen MENOS autoridad que las de
+  //     este archivo (https://opencode.ai/docs/policies/#precedence). Por eso los
+  //     vetos viven acá: solo se relajan editando este archivo.
+  //
+  // Límite: las reglas de shell miran el texto del comando (best effort según
+  // la doc de permisos). Frenan errores; no son un sandbox.
   "permissions": [
     // Fronteras (CLAUDE.md): editar los archivos que las protegen pide confirmación.
     { "action": "edit", "resource": "docs/specs/*", "effect": "ask" },
@@ -38,18 +43,27 @@
     { "action": "edit", "resource": "/*", "effect": "ask" },
     { "action": "edit", "resource": "/tmp/*", "effect": "allow" },
 
-    // Shell: lo que no se deshace o publica. Push y merge también los cubre la
-    // capa 2; se repiten para que un clon sin `entorno aplicar` siga seguro.
+    // Shell, acciones reservadas a Gato (AGENTS.md §3): publicar, integrar y
+    // dependencias nuevas (F5), en cualquier forma de instalarlas.
     { "action": "shell", "resource": "git push *", "effect": "ask" },
+    { "action": "shell", "resource": "git merge *", "effect": "ask" },
     { "action": "shell", "resource": "gh pr merge *", "effect": "ask" },
-    { "action": "shell", "resource": "git reset *--hard*", "effect": "ask" },
-    { "action": "shell", "resource": "git clean *", "effect": "ask" },
-    { "action": "shell", "resource": "rm *-r*", "effect": "ask" },
+    { "action": "shell", "resource": "gh api *merge*", "effect": "ask" },
     { "action": "shell", "resource": "uv add *", "effect": "ask" },
     { "action": "shell", "resource": "uv remove *", "effect": "ask" },
-    { "action": "shell", "resource": "pip install *", "effect": "ask" },
+    { "action": "shell", "resource": "*pip install *", "effect": "ask" },
+    { "action": "shell", "resource": "*pip3 install *", "effect": "ask" },
+    { "action": "shell", "resource": "*pip sync *", "effect": "ask" },
 
-    // Credenciales: ni lectura ni edición.
+    // Shell, borrado recursivo (no se deshace en archivos sin seguimiento). Cubre
+    // -r, -R, -fr, -rf, --recursive y la opción después de la ruta. Puede preguntar
+    // de más (p. ej. "rm -f reporte.txt"); se acepta.
+    { "action": "shell", "resource": "rm -*r*", "effect": "ask" },
+    { "action": "shell", "resource": "rm -*R*", "effect": "ask" },
+    { "action": "shell", "resource": "rm * -*r*", "effect": "ask" },
+    { "action": "shell", "resource": "rm * -*R*", "effect": "ask" },
+
+    // Credenciales: ni lectura ni edición (el veto por shell está en "policies").
     { "action": "read", "resource": "*.env", "effect": "deny" },
     { "action": "read", "resource": "*.env.*", "effect": "deny" },
     { "action": "read", "resource": "*.pem", "effect": "deny" },
@@ -68,5 +82,46 @@
     { "action": "edit", "resource": "~/.aws/credentials", "effect": "deny" },
     { "action": "edit", "resource": "~/.config/gh/hosts.yml", "effect": "deny" },
     { "action": "edit", "resource": "~/.netrc", "effect": "deny" }
+  ],
+
+  // Vetos (https://opencode.ai/docs/policies/): nunca preguntan y le ganan a
+  // cualquier "ask"/"allow" y a "Allow always". Más autoridad que la capa local.
+  "policies": [
+    // Irreversible en git (mismo criterio y patrones que base-agente, D19).
+    { "action": "tool.use", "resource": "shell:git reset *--hard*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git checkout -- *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git checkout .", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git restore *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git clean *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git stash drop*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git stash clear*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push *--force*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push -f*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push * -f", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push * -f *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git add -A*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git add --all*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git add .", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git add -u*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git commit -a*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git commit --all*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git commit * -a", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git commit * -a *", "effect": "deny" },
+
+    // Credenciales nombradas en un comando de shell.
+    { "action": "tool.use", "resource": "shell:* .env", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:* .env *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*/.env", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*/.env *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*.env.*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*.ssh/*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*.aws/credentials*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*gh/hosts.yml*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*.netrc*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*.pem", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*.pem *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*.key", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*.key *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*secrets/*", "effect": "deny" }
   ]
 }

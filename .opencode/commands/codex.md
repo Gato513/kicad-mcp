@@ -4,9 +4,12 @@ description: Revisión independiente con Codex de la unidad terminada (relevo co
 
 Corré la revisión independiente de Codex. Unidad o foco indicado por el usuario: $ARGUMENTS
 
-1. **Unidad exacta.** Si el usuario no la dio, tomá `<base>..HEAD`, donde `<base>`
-   es `git merge-base origin/master HEAD`. Confirmá que el árbol esté limpio
-   (`git status --short`); si hay cambios sin commit, decilo e incluilos en el pedido.
+1. **Unidad exacta.** Si el usuario dio un rango o un commit, ese es la unidad,
+   fijo. Si no, tomá `<base>..HEAD`, donde `<base>` es
+   `git merge-base origin/master HEAD`. Los cambios sin commit **no** entran
+   (`AGENTS.md` §12): si `git status --short` muestra alguno, informalo aparte
+   como estado dirty fuera de la unidad. Si deberían revisarse, primero se
+   commitean y se vuelve a fijar el rango.
 2. **Pedido.** Escribí en el scratchpad un archivo de pedido con:
    - la unidad (`base..head` con hashes) y qué se quiso lograr;
    - los criterios de aceptación (de la entrega en `.agentes/` si existe, o los

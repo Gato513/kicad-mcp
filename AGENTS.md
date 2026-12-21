@@ -297,6 +297,13 @@ este archivo y `CLAUDE.md`**, en particular:
   subagente `revisor` del bloque, que lanzan `/hacer` y `/revisar`, es un
   chequeo previo dentro de la sesión y no la sustituye. Las rondas de
   reparación siguen §9, no la regla de una sola tanda del bloque.
+- **Pausas del lote:** los umbrales del bloque (tercer intento idéntico, dos
+  ciclos sin evidencia nueva, 45 y 90 minutos) solo cambian el orden de
+  trabajo dentro del lote: permiten pausar un slice y avanzar con otro
+  independiente. No reemplazan el presupuesto ni las causales de detención de
+  §11. Una reparación `MAJOR`/`BLOCKER` dentro del alcance que quedó en pausa
+  se retoma antes de cerrar el ciclo, salvo que se agote el presupuesto o
+  aparezca otra causal de §11, y en ese caso decide Gato.
 - **Memoria:** `engram_sync` está apagado. La memoria es local a la máquina y
   no viaja con el repo, que es público: no rige la línea del bloque que dice
   que «viaja con el repo».

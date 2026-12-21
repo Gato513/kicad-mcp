@@ -57,11 +57,15 @@ su cuenta.
       `KICAD_MCP_SYSTEM_PYTHON`.
 - [ ] **Para comparar ajustes de Freerouting** (por ejemplo, hilos): fijá el
       JAR, la JVM y el DSN, y usá una copia de la configuración por corrida.
-      Medí por separado el primer pase y la optimización: en 2.4.1, `-mt`
-      define el pool de hilos de la **optimización** (`--help` del jar), no del
-      primer pase. Hoy `autoroute.py` solo pasa `-mp`, y
-      `~/.config/freerouting/freerouting.json` tiene el optimizador en
-      `max_threads: 1`. Repetí cada variante (la variabilidad de F-D6-01 es
+      Medí por separado el primer pase y la optimización. **Ojo con `-mt` en
+      2.4.1:** el `--help` lo describe como hilos de la optimización, pero en el
+      camino headless `CliSettings` lo traduce a `router.max_threads`, que lee
+      `AutoroutePassRunner` (los pases de ruteo). El optimizador usa otro campo,
+      `router.optimizer.max_threads` (verificado con `javap` sobre el jar
+      instalado). Hoy `autoroute.py` solo pasa `-mp`, y
+      `~/.config/freerouting/freerouting.json` tiene `router.max_threads: 1` y
+      `router.optimizer.max_threads: 1`. Antes de medir, confirmá en el log qué
+      valor quedó efectivo. Repetí cada variante (la variabilidad de F-D6-01 es
       real) y registrá tiempo, incompletes por pass y DRC de KiCad después de
       importar, rellenar y guardar.
 - [ ] En boards grandes, contar con tiempos largos: HackRF One no completa en

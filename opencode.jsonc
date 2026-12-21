@@ -11,13 +11,14 @@
   // desde /mcps con KiCad abierto (API server habilitado). `zsh -c` lee
   // ~/.zshenv: de ahí salen KICAD_MCP_FREEROUTING_JAR, KICAD_MCP_JAVA_EXE y
   // KICAD_MCP_PROJECT (el board de trabajo; sin él, health avisa
-  // PROJECT_NOT_CONFIGURED). Ver .agents/skills/preparar-kicad-vivo.
+  // PROJECT_NOT_CONFIGURED). El socket no se fija acá: el servidor respeta
+  // KICAD_API_SOCKET si está y, si no, resuelve el socket solo (bridge/ipc.py).
+  // Ver .agents/skills/preparar-kicad-vivo.
   "mcp": {
     "servers": {
       "kicad-mcp": {
         "type": "local",
         "command": ["zsh", "-c", "exec uv run kicad-mcp"],
-        "environment": { "KICAD_API_SOCKET": "ipc:///tmp/kicad/api.sock" },
         "disabled": true
       }
     }

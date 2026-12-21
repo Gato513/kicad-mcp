@@ -912,20 +912,25 @@ detallada vigente en `docs/proceso/FLUJO-HIBRIDO-MULTIAGENTE-v2.md`.
 Decisión de Gato. Las reparaciones de `MAJOR`/`BLOCKER` siguen dentro del
 objetivo y del alcance mientras quede presupuesto, y Codex revisa cada delta
 (`AGENTS.md` §6, §9). Push, PR y merge pasan de prohibidos a requerir
-autorización explícita. La configuración (`opencode.jsonc`, criterio D19 de
-Herramientas_de_entorno) distingue dos niveles:
+autorización explícita. La configuración distingue dos niveles. La lista
+completa y vigente está en `opencode.jsonc` (criterio D19 de
+Herramientas_de_entorno); este resumen no es exhaustivo:
 
-- **Vetos** (`policies`, nunca preguntan): `git reset --hard`, `git checkout
-  --`/`.`, `git restore`, `git clean`, `git stash drop`/`clear`, push forzado,
-  `git add -A`/`.`/`-u`, `git commit -a`, y los comandos de shell que nombran
-  archivos de credenciales.
-- **Confirmación** (`ask`): push, merge (`git merge`, `gh pr merge`), borrado
-  recursivo, dependencias nuevas, y la edición de lo que protegen F1–F5, de
-  `CLAUDE.md`, de `AGENTS.md`, de `docs/proceso/` y de la configuración de
-  agentes.
+- **Vetos** (`policies`, nunca preguntan): lo irreversible de git (`reset
+  --hard`, `checkout --`, `restore`, `clean`, `stash drop`/`clear`, push
+  forzado, `add -A`, `commit -a`…) y los comandos de shell que nombran archivos
+  de credenciales.
+- **Confirmación** (`ask`): publicar e integrar (push, `git merge`, `gh pr
+  merge`, merge por la API de GitHub), borrado recursivo, cambios de
+  dependencias (agregar, quitar o sincronizar con uv o pip), la edición fuera
+  del repositorio salvo `/tmp`, y la edición de los archivos que protegen F1,
+  F2, F3 y F5, de `CLAUDE.md`, de `AGENTS.md`, de `docs/proceso/` y de la
+  configuración de agentes.
 
-Los patrones de shell miran el texto del comando: frenan errores, no son un
-sandbox. Una confirmación no equivale a un veto.
+F4 (compatibilidad con KiCad) no tiene archivo asociado: sigue requiriendo
+aprobación humana por la regla escrita de `CLAUDE.md`, sin un control
+automático. Los patrones de shell miran el texto del comando: frenan errores,
+no son un sandbox. Una confirmación no equivale a un veto.
 
 ### 2026-12-21 — Entorno base-agente con relevo completo
 

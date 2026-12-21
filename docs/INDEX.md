@@ -37,11 +37,17 @@ Eso alcanza para el 90 % de las sesiones. Lo demás se lee bajo demanda:
 
 ## Entorno de desarrollo con agentes (OpenCode)
 
+Dos capas. Para preparar una máquina nueva: `entorno aplicar` (requiere la CLI
+`entorno` de `Herramientas_de_entorno`). Ver `AGENTS.md` §16.
+
 | Archivo | Qué es |
 |---|---|
-| `opencode.jsonc` | Config de proyecto: carga `CLAUDE.md` como instrucción; permisos sin bloqueos duros salvo credenciales (lo sensible pide confirmación) |
+| `opencode.jsonc` | Capa versionada: carga `CLAUDE.md`; base permisiva; pide confirmación al editar lo que protegen F1–F5 y la configuración de agentes, y para push, merge, `rm -r` y dependencias; niega credenciales |
+| `.agentes/entorno.json` | Perfil del entorno (`base-agente`, solo OpenCode, engram local). Es lo único del entorno que se versiona, junto con las entregas de `.agentes/` |
+| `.opencode/opencode.jsonc` y el resto generado en `.opencode/` | Capa local (la genera `entorno aplicar`, excluida de git): bloquea lo irreversible, conecta engram, agentes `planificar` y `revisor`, plugins de estado y memoria, comandos `/entrega`, `/hacer`, `/estado`, `/revisar`, `/cerrar` y `/entorno` |
 | `.opencode/commands/fase-0.md` | `/fase-0`: verificación de entorno obligatoria al iniciar sesión |
-| `.opencode/commands/cierre.md` | `/cierre`: handoff §13, BACKLOG/reporte y recordatorio de la auditoría de Codex |
+| `.opencode/commands/codex.md` | `/codex`: revisión independiente con Codex de la unidad exacta (relevo completo, por defecto) |
+| `.opencode/commands/cierre.md` | `/cierre`: DoD, reporte, BACKLOG, `/codex`, entrega y handoff §13 |
 | `.agents/skills/verificar-dod/` | Skill: los controles de la Definition of Done, iguales a la CI |
 | `.agents/skills/preparar-kicad-vivo/` | Skill: checklist para corridas contra KiCad vivo, Freerouting y el JDK |
 

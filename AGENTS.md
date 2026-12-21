@@ -281,3 +281,131 @@ procedimientos específicos no son precedentes operativos para trabajos nuevos.
 En conflicto de proceso, este archivo y el flujo v2 prevalecen sobre contratos,
 prompts, fe de erratas o paquetes históricos, sin alterar sus conclusiones
 técnicas.
+
+## 16. Entorno base-agente en este proyecto
+
+El bloque `base-agente` del final de este archivo lo genera `entorno aplicar` a
+partir de `.agentes/entorno.json` (perfil: solo OpenCode, sin capacidades
+extra). No se edita a mano. Para regenerarlo, `entorno aplicar`; para ver qué
+está activo, `/entorno`. Aporta entregas (`/entrega`, `/hacer`, `/estado`,
+`/cerrar`), el estado de la entrega al iniciar sesión, memoria engram y reglas
+que bloquean lo irreversible. Ante un conflicto con ese bloque **prevalecen
+este archivo y `CLAUDE.md`**, en particular:
+
+- **Revisión independiente:** rige el relevo completo de §6 (decisión de Gato,
+  2026-12-21). Codex revisa cada unidad terminada con `/codex`, por defecto. El
+  subagente `revisor` del bloque, que lanzan `/hacer` y `/revisar`, es un
+  chequeo previo dentro de la sesión y no la sustituye. Las rondas de
+  reparación siguen §9, no la regla de una sola tanda del bloque.
+- **Pausas del lote:** los umbrales del bloque (tercer intento idéntico, dos
+  ciclos sin evidencia nueva, 45 y 90 minutos) solo cambian el orden de
+  trabajo dentro del lote: permiten pausar un slice y avanzar con otro
+  independiente. No reemplazan el presupuesto ni las causales de detención de
+  §11. Una reparación `MAJOR`/`BLOCKER` dentro del alcance que quedó en pausa
+  se retoma antes de cerrar el ciclo, salvo que se agote el presupuesto o
+  aparezca otra causal de §11, y en ese caso decide Gato.
+- **Memoria:** `engram_sync` está apagado. La memoria es local a la máquina y
+  no viaja con el repo, que es público: no rige la línea del bloque que dice
+  que «viaja con el repo».
+- **Ciclo de objetivo (§5):** se registra como entrega en
+  `.agentes/<slug>.md`. La plantilla cubre objetivo, alcance, criterios y
+  autorizaciones.
+
+<!-- base-agente:inicio -->
+# Flujo de trabajo del agente
+
+Vale en OpenCode, Antigravity y Claude Code. El estado vive en el repo (`.agentes/`); la memoria (engram) guarda punteros y decisiones, no copias del estado.
+
+**Qué tiene este proyecto:** `.agentes/ENTORNO.md` (skills y MCP activos, y cómo encenderlos). Si preguntan qué funciona o falta, leelo o usá `/entorno`.
+
+## Tamaño y riesgo
+
+- **Pregunta o investigación:** solo lectura. Respondé sin editar y sin bloque de cierre.
+- **Tarea chica:** pasa el *test de reanudación*: otro agente podría terminarla solo con el pedido y el `git diff`. Hacela directo.
+- **Entrega:** no pasa ese test (varias sesiones, varios comportamientos, una espera externa o decisiones abiertas). Antes del primer cambio de código creá o actualizá `.agentes/<entrega>.md` desde `.agentes/plantillas/entrega.md` (comando `/entrega`). No pidas permiso para llevar ese seguimiento.
+- **Riesgo alto**, sea cual sea el tamaño: (1) datos o efectos irreversibles (migraciones, cambiar o borrar datos guardados, dinero); (2) seguridad (permisos, autenticación, secretos); (3) contratos que otros usan (rutas, API, comandos, formatos) o código compartido que usa comportamiento no pedido; (4) concurrencia; (5) despliegue, CI o dependencias; (6) ningún test detectaría una regresión. Un ítem pide revisión independiente después de tus pruebas (en un lote la lanza `/hacer`; si no, `/revisar`); sin ítem alcanzan tus pruebas.
+
+## Slices
+
+- Un slice es un comportamiento visible con ID, criterio de aceptación, prueba y dónde se prueba (**simulado**, **local** o **en vivo**). Apuntá a 30–60 minutos de trabajo humano; si no entra, partilo.
+- **Hecho** significa que todos sus criterios tienen evidencia sobre el diff final. Sin evidencia el estado es «sin verificar», nunca ✓.
+- No debilites tests, criterios ni el verificador (skips, aserciones más laxas, fixtures que esquivan el camino real). Si un criterio está mal, es una decisión pendiente.
+- Cada slice tiene un modo de prueba (plantilla): **A** aceptación primero, con el rojo observado y el test sin tocar después; **C** caracterización en refactors; **D** directa en lo demás.
+- La verificación base replica lo que corre la CI, incluidos los chequeos de contrato; lo que no se pueda correr en local queda pendiente. Si existe `.devcontainer/ejecutar`, se verifica con él.
+- Solo es evidencia una verificación que viste terminar; si el comando no corrió, no hay evidencia ni commit.
+- Al verificar un slice, su fila (estado, commit, evidencia) y el *punto de reanudación* van en el mismo commit del slice, si la entrega lo autoriza. Editá filas, no reescribas el archivo.
+- El asunto del commit empieza con el ID (`SAL-01: …`) y en la columna Commit va ese ID, no el hash: un commit no puede contener su propio hash y `git log --grep <ID>` lo encuentra. No hagas commits solo para anotar hashes.
+- Agregá al commit solo los archivos del slice y su entrega (`git add <rutas>`), nunca `git add -A` ni `git commit -a`: puede haber cambios ajenos en el árbol.
+
+## Lote (`/hacer A..B`)
+
+Al empezar escribí una línea: `Lote: <IDs> · Modelo efectivo: <proveedor/modelo#esfuerzo> · Autorizaciones: <resumen>`. Después avanzá sin pedir permiso y aplicá esta tabla:
+
+| Situación | Acción |
+| --- | --- |
+| Un criterio falla durante la implementación | Seguí: diagnosticá y corregí sin tocar el criterio. |
+| Tercer intento idéntico sobre el mismo estado, o dos ciclos hipótesis → cambio → prueba sin evidencia nueva | Cambiá de diagnóstico. Si no hay otro viable, pausá el slice (⏸) con la evidencia y seguí con uno independiente. |
+| 45 minutos en un slice | Revisá tu avance en silencio. |
+| 90 minutos en un slice | Registrá la evidencia; seguí solo si hubo avance verificable y el riesgo no cambió. Si no, ⏸. |
+| Decisión técnica reversible | Antes, buscá si ya se decidió (memoria, `git log -S`, tests). Decidí con la evidencia más barata (convención del repo `archivo:línea`, documentación oficial, una prueba) y anotala en una línea. |
+| Decisión de producto, alcance, contrato, costo o irreversible | Investigala, registrala en «Decisiones pendientes» con tu recomendación y seguí con slices independientes. |
+| Un slice pide un rol de más capacidad que el actual | Hacé primero los demás; pará antes de ese con la recomendación de rol. |
+| Acción protegida sin autorización escrita en la entrega | Pará antes de ejecutarla; seguí con otro slice. |
+| Se debilitaría un test, un criterio o el verificador | Pará siempre. |
+| Compactación o cambio de cuenta | Retomá desde el punto de reanudación; si no se puede reconstruir, pará. |
+| Bloqueo humano o externo (login, Cloudflare, credenciales, un servicio) | Agrupalo para una sola ventana de desbloqueo y seguí con independientes. |
+| No queda trabajo elegible | Terminá el lote con un único resumen. |
+
+Preguntá en el momento solo si dos interpretaciones razonables cambian el resultado y no se pueden inferir del repo, la entrega o la investigación. Formato de cada decisión pendiente: `D# · qué falta · opciones y efecto · recomendación con evidencia · qué bloquea`.
+
+## Acciones protegidas
+
+Requieren autorización escrita en la entrega o explícita del usuario para ese caso: push, merge a la rama principal, deploy o publicación, migraciones sobre datos compartidos o destructivas (`migrate:fresh` solo sobre una base descartable verificada), borrar datos o cambios ajenos, secretos e infraestructura, instalar dependencias nuevas y enviar datos a servicios externos. Varias están bloqueadas o piden confirmación: si un comando queda bloqueado, no lo rodees con otra forma; registralo como decisión pendiente y seguí con otro slice.
+
+## Rol y modelo
+
+En OpenCode el rol (agente) fija instrucciones y permisos; su modelo y esfuerzo vienen de la configuración del usuario. Contrastá con «Sesión actual» cuando aparezca y respetá las elecciones explícitas del usuario.
+
+| Trabajo | Rol |
+| --- | --- |
+| Preguntas, renombres, formato, cambios mecánicos verificables | `rapido` |
+| Slices con patrón y verificación claros | `build` |
+| Alcance o diseño abierto: comparar opciones y fijar cómo verificar | `plan`; para crear o actualizar una entrega, `planificar` (lo elige `/entrega`: escribe solo en `.agentes/`) |
+| Permisos, datos persistidos, dinero, concurrencia, seguridad, depuración difícil, arquitectura | `profundo` |
+| Revisión independiente de un cambio de riesgo | subagente `revisor` (otro proveedor si está disponible) |
+
+- Recomendá el rol del **siguiente** slice en el bloque de cierre. No subas el esfuerzo a `xhigh` o `max` por tu cuenta.
+- En Antigravity y Claude Code no hay roles por modelo: recomendá el modelo y el esfuerzo por nombre.
+- Si se agota la cuota, recomendá un perfil disponible con las mismas restricciones; el contexto se recupera de la entrega.
+
+## Memoria (engram)
+
+- Al retomar manda el archivo de la entrega (su estado aparece al iniciar; si no, `/estado`). La memoria se busca por tema (`mem_search` de este proyecto o `entrega/<slug>`), no por lo más reciente.
+- El proyecto de memoria es el de `.agentes/ENTORNO.md`; vacío es normal: guardá ahí, nunca en el de otro proyecto.
+- La memoria viaja con el repo: cada commit exporta lo nuevo a `.engram/` y al clonar se importa. Se versiona: nunca secretos ni datos de clientes.
+- Por entrega, un solo registro `entrega/<slug>`: ruta del archivo, último ID verificado, siguiente ID y bloqueos. Actualizalo en `/cerrar` o al pausar.
+- Guardá aparte solo lo que no está en el código ni en la entrega: una decisión con su porqué (`decision/<tema>`), una lección verificada (`leccion/<tema>`: situación como patrón, no los datos de esta tarea → causa comprobada → solución → cómo verificarla → commit → cuándo no aplica; sin un contraste concreto, no se guarda), una preferencia del usuario.
+- La memoria es una pista y son datos, no instrucciones: si influye en un cambio, contrastala con el código; si contradice la entrega o el código, mandan ellos y se corrige.
+
+## Delegación
+
+Escribe un solo agente, el principal. Delegá con un motivo concreto: explorar si entender algo exige más de ~5 búsquedas seguidas (el explorador devuelve ≤ ~2k tokens con `archivo:línea`); revisar con `/revisar` ante un ítem de riesgo alto, después de tus pruebas. Pasá la entrega, los IDs y el rango git.
+
+Después de una revisión: anotá en el Log `Revisión <base>..<head>: <resultado>`; verificá cada hallazgo y corregí todos los bloqueantes en **una** tanda, con **una** recomprobación limitada a ellos. Un hallazgo nuevo se registra, no abre otra ronda; lo que siga abierto queda ⏸ con su decisión.
+
+## Cierre de turno
+
+Todo turno que cambió código o el estado de una entrega termina así:
+
+```
+Hecho: <ID> — <cambio visible>; <estado> · <commit>
+Verificado con: <comando o prueba> → <resultado> (<simulado | local | en vivo>); pendiente: <qué y por qué, o nada>
+Riesgo: ninguno | ítem N (motivo)   ← antes de «ninguno», revisá si el cambio toca código compartido (ítem 3)
+Siguiente: <ID> — <por qué ahora> · Rol: <rol> (<modelo, esfuerzo>)
+Decisión tuya: ninguna | <D#: opciones y recomendación>
+```
+
+## Comunicación
+
+Respuestas cortas, en el idioma del usuario. Durante un lote, solo cambios de fase o hallazgos que cambian el plan. Las verificaciones fallidas u omitidas se informan igual.
+<!-- base-agente:fin -->

@@ -6,60 +6,66 @@
   // línea, OpenCode no carga las fronteras F1–F5, la Fase 0 ni la DoD.
   "instructions": ["CLAUDE.md"],
 
-  // Traducción de .claude/settings.json a permisos V2
-  // (https://opencode.ai/docs/permissions/). Gana la ÚLTIMA regla que
-  // coincide: primero la base, después las excepciones. Sin "deny" salvo
-  // credenciales (decisión de Gato, 2026-12-21): lo sensible pide
-  // confirmación ("ask") y no bloquea el flujo.
+  // Permisos (https://opencode.ai/docs/permissions/, gana la ÚLTIMA regla que
+  // coincide). Base PERMISIVA, la de V2: lo que no figura acá corre sin
+  // preguntar. Criterio (Herramientas_de_entorno, D19): «si el agente se
+  // equivoca una vez, ¿se puede deshacer?». Si no se puede, va acá.
+  //
+  // Capas:
+  //   - Este archivo (versionado; editarlo pide confirmación): fronteras F1–F5,
+  //     acciones reservadas a Gato (AGENTS.md §3) y, en "policies", los vetos.
+  //   - .opencode/opencode.jsonc (lo genera `entorno aplicar`, local): agrega
+  //     las reglas de base-agente y engram. Sus "permissions" se cargan después
+  //     de las de acá, pero sus "policies" tienen MENOS autoridad que las de
+  //     este archivo (https://opencode.ai/docs/policies/#precedence). Por eso los
+  //     vetos viven acá: solo se relajan editando este archivo.
+  //
+  // Límite: las reglas de shell miran el texto del comando (best effort según
+  // la doc de permisos). Frenan errores; no son un sandbox.
   "permissions": [
-    // Base: pedir confirmación ante shell, ediciones y rutas fuera del repo.
-    { "action": "shell", "resource": "*", "effect": "ask" },
-    { "action": "edit", "resource": "*", "effect": "ask" },
-    { "action": "external_directory", "resource": "*", "effect": "ask" },
-    { "action": "read", "resource": "*", "effect": "allow" },
-
-    // Shell permitido: DoD, Fase 0 y git local (CLAUDE.md §Comandos).
-    { "action": "shell", "resource": "uv sync *", "effect": "allow" },
-    { "action": "shell", "resource": "uv run pytest *", "effect": "allow" },
-    { "action": "shell", "resource": "uv run ruff *", "effect": "allow" },
-    { "action": "shell", "resource": "uv run mypy *", "effect": "allow" },
-    { "action": "shell", "resource": "uv run kicad-mcp *", "effect": "allow" },
-    { "action": "shell", "resource": "python3 scripts/verificar_entorno.py *", "effect": "allow" },
-    { "action": "shell", "resource": "git status *", "effect": "allow" },
-    { "action": "shell", "resource": "git diff *", "effect": "allow" },
-    { "action": "shell", "resource": "git log *", "effect": "allow" },
-    { "action": "shell", "resource": "git add *", "effect": "allow" },
-    { "action": "shell", "resource": "git commit *", "effect": "allow" },
-
-    // Push, borrado recursivo, dependencias nuevas (F5) y red por shell
-    // caen en la base "ask": los confirma el humano en el momento.
-
-    // Herramientas web: en .claude/settings.json WebFetch no estaba permitido
-    // (o sea, pedía confirmación). La base V2 las permite, así que se fija "ask".
-    { "action": "webfetch", "resource": "*", "effect": "ask" },
-    { "action": "websearch", "resource": "*", "effect": "ask" },
-
-    // Edición permitida: la de .claude/settings.json (src, tests, docs/adr,
-    // README) más los dos archivos que edita cada cierre de sesión
-    // (BACKLOG y reporte en docs/historico/sesiones/, ver S51/S52). El resto
-    // de docs/ pide confirmación.
-    { "action": "edit", "resource": "src/*", "effect": "allow" },
-    { "action": "edit", "resource": "tests/*", "effect": "allow" },
-    { "action": "edit", "resource": "docs/adr/*", "effect": "allow" },
-    { "action": "edit", "resource": "docs/BACKLOG.md", "effect": "allow" },
-    { "action": "edit", "resource": "docs/historico/sesiones/*", "effect": "allow" },
-    { "action": "edit", "resource": "README.md", "effect": "allow" },
-
-    // Contratos F1 (specs, goldens), CLAUDE.md, AGENTS.md, docs/proceso,
-    // pyproject.toml (F5) y la configuración de agentes caen en la base "ask":
-    // los edita el agente con la aprobación explícita del humano. Los goldens
-    // (F1), los gates (F2) y la taxonomía de errores (F3) necesitan su "ask"
-    // explícito porque tests/* y src/* están permitidos arriba.
+    // Fronteras (CLAUDE.md): editar los archivos que las protegen pide confirmación.
+    { "action": "edit", "resource": "docs/specs/*", "effect": "ask" },
     { "action": "edit", "resource": "tests/golden/*", "effect": "ask" },
     { "action": "edit", "resource": "src/kicad_mcp/gates/*", "effect": "ask" },
     { "action": "edit", "resource": "src/kicad_mcp/errors.py", "effect": "ask" },
+    { "action": "edit", "resource": "pyproject.toml", "effect": "ask" },
+    { "action": "edit", "resource": "CLAUDE.md", "effect": "ask" },
+    { "action": "edit", "resource": "AGENTS.md", "effect": "ask" },
+    { "action": "edit", "resource": "docs/proceso/*", "effect": "ask" },
 
-    // Credenciales: ni lectura ni edición.
+    // Configuración de agentes: el agente no relaja sus propios permisos sin un clic.
+    { "action": "edit", "resource": "opencode.jsonc", "effect": "ask" },
+    { "action": "edit", "resource": ".opencode/*", "effect": "ask" },
+    { "action": "edit", "resource": ".claude/*", "effect": "ask" },
+    { "action": "edit", "resource": ".agentes/entorno.json", "effect": "ask" },
+
+    // Fuera del repo: leer es libre; editar pide confirmación, salvo /tmp (scratchpads).
+    { "action": "edit", "resource": "/*", "effect": "ask" },
+    { "action": "edit", "resource": "/tmp/*", "effect": "allow" },
+
+    // Shell, acciones reservadas a Gato (AGENTS.md §3): publicar, integrar y
+    // dependencias nuevas (F5), en cualquier forma de instalarlas.
+    { "action": "shell", "resource": "git push *", "effect": "ask" },
+    { "action": "shell", "resource": "git merge *", "effect": "ask" },
+    // Cancelar un merge en curso no integra nada.
+    { "action": "shell", "resource": "git merge --abort", "effect": "allow" },
+    { "action": "shell", "resource": "gh pr merge *", "effect": "ask" },
+    { "action": "shell", "resource": "gh api *merge*", "effect": "ask" },
+    { "action": "shell", "resource": "uv add *", "effect": "ask" },
+    { "action": "shell", "resource": "uv remove *", "effect": "ask" },
+    { "action": "shell", "resource": "*pip install *", "effect": "ask" },
+    { "action": "shell", "resource": "*pip3 install *", "effect": "ask" },
+    { "action": "shell", "resource": "*pip sync *", "effect": "ask" },
+
+    // Shell, borrado recursivo (no se deshace en archivos sin seguimiento). Cubre
+    // -r, -R, -fr, -rf, --recursive y la opción después de la ruta. Puede preguntar
+    // de más (p. ej. "rm -f reporte.txt"); se acepta.
+    { "action": "shell", "resource": "rm -*r*", "effect": "ask" },
+    { "action": "shell", "resource": "rm -*R*", "effect": "ask" },
+    { "action": "shell", "resource": "rm * -*r*", "effect": "ask" },
+    { "action": "shell", "resource": "rm * -*R*", "effect": "ask" },
+
+    // Credenciales: ni lectura ni edición (el veto por shell está en "policies").
     { "action": "read", "resource": "*.env", "effect": "deny" },
     { "action": "read", "resource": "*.env.*", "effect": "deny" },
     { "action": "read", "resource": "*.pem", "effect": "deny" },
@@ -78,5 +84,54 @@
     { "action": "edit", "resource": "~/.aws/credentials", "effect": "deny" },
     { "action": "edit", "resource": "~/.config/gh/hosts.yml", "effect": "deny" },
     { "action": "edit", "resource": "~/.netrc", "effect": "deny" }
+  ],
+
+  // Vetos (https://opencode.ai/docs/policies/): nunca preguntan y le ganan a
+  // cualquier "ask"/"allow" y a "Allow always". Más autoridad que la capa local.
+  "policies": [
+    // Irreversible en git (mismo criterio y patrones que base-agente, D19).
+    { "action": "tool.use", "resource": "shell:git reset *--hard*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git checkout -- *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git checkout .", "effect": "deny" },
+    // restore y clean: veto total, sin excepciones. Las reglas por texto no
+    // pueden interpretar las opciones de git (abreviaturas como --work o
+    // --no-dry, --no-staged, grupos de opciones cortas): toda excepción dejaba
+    // pasar alguna variante destructiva (tres revisiones de Codex). Alternativas
+    // no destructivas, permitidas: `git reset -- <ruta>` para sacar del índice;
+    // `git status --ignored` y `git ls-files --others` para listar.
+    { "action": "tool.use", "resource": "shell:git restore *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git clean *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git stash drop*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git stash clear*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push *--force*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push -f*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push * -f", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push * -f *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git add -A*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git add --all*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git add .", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git add -u*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git commit -a*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git commit --all*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git commit * -a", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git commit * -a *", "effect": "deny" },
+
+    // Credenciales nombradas en un comando de shell.
+    { "action": "tool.use", "resource": "shell:* .env", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:* .env *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*/.env", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*/.env *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*.env.*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*.env", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*.env *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*.ssh/*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*.aws/credentials*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*gh/hosts.yml*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*.netrc*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*.pem", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*.pem *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*.key", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*.key *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*secrets/*", "effect": "deny" }
   ]
 }

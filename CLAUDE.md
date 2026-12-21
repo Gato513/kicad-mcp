@@ -63,7 +63,13 @@ tests/golden/    # pares entrada→salida del encoder — INMUTABLES (F1)
 tests/fixtures/  # proyectos KiCad de prueba — procesar con código, NUNCA leerlos al contexto
 ```
 
-## Fronteras (requieren aprobación humana explícita; la herramienta pide confirmación)
+## Fronteras (requieren aprobación humana explícita)
+
+La herramienta pide confirmación al editar los archivos que las protegen:
+`docs/specs/**` y `tests/golden/**` (F1), `src/kicad_mcp/gates/**` (F2),
+`src/kicad_mcp/errors.py` y `docs/specs/tool-catalog.md` (F3) y
+`pyproject.toml` (F5). F4 no tiene archivo asociado: depende solo de esta
+regla escrita.
 
 - **F1:** No modificar `docs/specs/**` ni `tests/golden/**`. Un golden que
   falla NO se "arregla" editando el golden: se reporta al humano. Los specs

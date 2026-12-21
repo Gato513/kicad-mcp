@@ -53,8 +53,11 @@
     // Contratos F1 (specs, goldens), CLAUDE.md, AGENTS.md, docs/proceso,
     // pyproject.toml (F5) y la configuración de agentes caen en la base "ask":
     // los edita el agente con la aprobación explícita del humano. Los goldens
-    // necesitan su "ask" explícito porque tests/* está permitido arriba.
+    // (F1), los gates (F2) y la taxonomía de errores (F3) necesitan su "ask"
+    // explícito porque tests/* y src/* están permitidos arriba.
     { "action": "edit", "resource": "tests/golden/*", "effect": "ask" },
+    { "action": "edit", "resource": "src/kicad_mcp/gates/*", "effect": "ask" },
+    { "action": "edit", "resource": "src/kicad_mcp/errors.py", "effect": "ask" },
 
     // Credenciales: ni lectura ni edición.
     { "action": "read", "resource": "*.env", "effect": "deny" },

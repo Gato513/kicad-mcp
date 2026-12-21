@@ -17,6 +17,11 @@
       "Edit(./docs/adr/**)",
       "Edit(./README.md)"
     ],
+    "ask": [
+      "Edit(./tests/golden/**)",
+      "Edit(./src/kicad_mcp/gates/**)",
+      "Edit(./src/kicad_mcp/errors.py)"
+    ],
     "deny": [
       "Read(./.env)",
       "Read(./.env.*)",

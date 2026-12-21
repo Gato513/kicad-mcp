@@ -283,22 +283,24 @@ Escalan a Gato, además de todo `BLOQUEAR`:
 La escalada entrega las dos salidas literales y la evidencia propia. Claude
 Code no propone cuál juez tiene razón.
 
-## 11. Una sola reparación y re-juicio acotado
+## 11. Reparación y re-juicio acotado
 
-Rige sin cambios el tope de `AGENTS.md` §9 y del flujo v2 §7: **una sola
-reparación acotada**. Este protocolo no compra una ronda extra por tener dos
-jueces.
+Rige el régimen de `AGENTS.md` §9 y del flujo v2 §7: las reparaciones siguen
+mientras haya hallazgos `MAJOR`/`BLOCKER` dentro del objetivo y el alcance y
+quede presupuesto (`AGENTS.md` §11). Este protocolo no agrega rondas propias:
+cada ronda es un re-juicio sobre el delta.
 
 ```text
-Veredicto compuesto APROBAR_CON_CAMBIOS
-→ Claude Code verifica cada MAJOR contra el código (§9)
+Veredicto compuesto APROBAR_CON_CAMBIOS o BLOQUEAR
+→ Claude Code verifica cada MAJOR/BLOCKER contra el código (§9)
 → Claude confirma que la reparación cabe en el objetivo
-→ Claude Code repara sólo los MAJOR en estado VERIFICADO
+→ Claude Code repara sólo los hallazgos en estado VERIFICADO
 → Re-juicio acotado sobre el delta
 ```
 
-`NOTE` y `MINOR` no abren reparación. `REFUTADO` no se repara. `BLOQUEAR` no
-va a reparación: va a Gato.
+`NOTE` y `MINOR` no abren reparación. `REFUTADO` no se repara. Un `BLOQUEAR`
+cuya corrección cabe en el alcance se repara. Si exige una decisión reservada
+(`AGENTS.md` §3) o cambia el scope, va a Gato.
 
 El re-juicio recibe **sólo el delta de la corrección**, no la unidad completa:
 dos invocaciones nuevas de `mcp__codex__codex` en paralelo, mismos M1 y M2,
@@ -309,10 +311,11 @@ instrucción explícita de juzgar sólo si el delta cierra esos `MAJOR` y si
 introduce defectos nuevos dentro del delta — sin volver a revisar la base.
 
 El re-juicio usa la misma plantilla, la misma reconciliación y la misma tabla
-de composición. Si el veredicto compuesto del re-juicio no es `APROBAR`
-—persiste un `MAJOR`, aparece un `BLOCKER` o cambia el scope— el resultado es
-`BLOQUEAR` y decide Gato. No hay segunda reparación ni se reinicia el ciclo
-(`AGENTS.md` §9, flujo v2 §7).
+de composición. Si el veredicto compuesto del re-juicio no es `APROBAR`, se
+repara el nuevo delta mientras los hallazgos caigan dentro del alcance y quede
+presupuesto. Si cambia el scope, aparece una decisión reservada o se agota el
+presupuesto, decide Gato. No se reinicia el ciclo completo (`AGENTS.md` §9,
+flujo v2 §7).
 
 Gato puede autorizar, en el §4, que el re-juicio corra con un solo juez para
 una unidad `R1` de riesgo alto, por costo. Si lo hace, el re-juicio queda
@@ -386,7 +389,8 @@ entrada nueva — no como una corrida de juicio cruzado.
    `codex-reply`.
 4. No se edita nada entre el lanzamiento y la recepción de ambos veredictos.
 5. No se reescribe, completa ni resume la salida de un juez.
-6. No hay segunda reparación, ni tercera pasada de jueces.
+6. No hay tercer juez. Las rondas de reparación siguen `AGENTS.md` §9 (alcance
+   y presupuesto), no un tope propio de este protocolo.
 7. Una aprobación no cubre una unidad que cambió después (`AGENTS.md` §4).
 8. Haberlo corrido una vez no obliga ni habilita a correrlo por defecto
    (flujo v2 §13).

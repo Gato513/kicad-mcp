@@ -159,8 +159,9 @@ elegido por comodidad es exactamente lo que el §5 busca frenar.
 ## 7. Dead-ends: severidad máxima, no mínima
 
 Un hallazgo sin salida real — "esto no se arregla sin rehacer X", "el usuario
-llega a un estado del que no puede salir" — es `BLOCKER` y decide Gato
-(`AGENTS.md` §9). No es `NOTE` por el hecho de que hoy no haya nada que
+llega a un estado del que no puede salir" — es `BLOCKER` (`AGENTS.md` §9). Si
+la salida ejecutable cabe en el alcance, el escritor la repara; si exige rehacer
+algo fuera del alcance, decide Gato. No es `NOTE` por el hecho de que hoy no haya nada que
 construir.
 
 El fix de un dead-end es **un mensaje de salida ejecutable**, no maquinaria
@@ -270,7 +271,8 @@ Los campos que no se decidieron se dejan vacíos. No se completan por simetría.
 - La clase asignada es ella misma una afirmación. Clasificar mal un hallazgo
   como `DUPLICADO` lo entierra. Ante duda, `SIN_CLASIFICAR`.
 - No autoriza a cerrar nada. El cierre lo decide quien ya lo decide hoy
-  (flujo v2 §6; Gato ante `BLOCKER`, `AGENTS.md` §3).
+  (flujo v2 §6; Gato solo ante cambio de alcance, decisión reservada o
+  presupuesto agotado, `AGENTS.md` §3/§9).
 - El test de sobre-ingeniería es un criterio de diseño, no un gate mecánico.
   No hay verificador que lo compruebe, y el verificador mecánico no decide
   adecuación semántica (`AGENTS.md` §2).

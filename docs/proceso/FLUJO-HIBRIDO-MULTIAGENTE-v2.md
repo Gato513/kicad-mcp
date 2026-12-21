@@ -113,7 +113,7 @@ Con la revisión, Claude:
 
 - cierra el objetivo aprobado;
 - incorpora deuda no bloqueante solo si aporta valor;
-- ordena una reparación acotada ante `MAJOR`;
+- ordena la reparación de los `MAJOR`/`BLOCKER` que caben en el alcance;
 - propone el siguiente objetivo;
 - recomienda abandonar si el retorno ya no justifica el costo.
 

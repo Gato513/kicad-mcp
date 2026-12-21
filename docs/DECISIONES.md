@@ -905,6 +905,62 @@ proporcional al riesgo R0–R2.
 
 La autoridad institucional vive en `AGENTS.md` y la única autoridad operativa
 detallada vigente en `docs/proceso/FLUJO-HIBRIDO-MULTIAGENTE-v2.md`.
+**Modificada el 2026-12-21** (ver abajo): ya no hay tope de una reparación.
+
+### 2026-12-21 — Flujo sin bloqueos duros y reparaciones sin tope
+
+Decisión de Gato. Las reparaciones de `MAJOR`/`BLOCKER` siguen dentro del
+objetivo y del alcance mientras quede presupuesto, y Codex revisa cada delta
+(`AGENTS.md` §6, §9). Push, PR y merge pasan de prohibidos a requerir
+autorización explícita. La configuración distingue dos niveles. Las reglas
+versionadas del proyecto están en `opencode.jsonc` (criterio D19 de
+Herramientas_de_entorno). La capa local que genera `entorno aplicar`
+(`.opencode/opencode.jsonc`) suma otras, como la confirmación de
+`git branch -D`. Este resumen no es exhaustivo:
+
+- **Vetos** (`policies`, nunca preguntan): lo irreversible de git (`reset
+  --hard`, `checkout --`, `restore`, `clean`, `stash drop`/`clear`, push
+  forzado, `add -A`, `commit -a`…) y los comandos de shell que nombran archivos
+  de credenciales.
+- **Confirmación** (`ask`): publicar e integrar (push, `git merge`, `gh pr
+  merge`, merge por la API de GitHub), borrado recursivo, los comandos de
+  dependencias `uv add`, `uv remove`, `pip install`, `pip3 install` y
+  `pip sync` (no `uv sync` ni `pip uninstall`), la edición fuera
+  del repositorio salvo `/tmp`, y la edición de los archivos que protegen F1,
+  F2, F3 y F5, de `CLAUDE.md`, de `AGENTS.md`, de `docs/proceso/` y de la
+  configuración de agentes.
+
+F4 (compatibilidad con KiCad) no tiene archivo asociado: sigue requiriendo
+aprobación humana por la regla escrita de `CLAUDE.md`, sin un control
+automático. Los patrones de shell miran el texto del comando: frenan errores,
+no son un sandbox. Una confirmación no equivale a un veto.
+
+### 2026-12-21 — Entorno base-agente con relevo completo
+
+Se adopta `base-agente` (entregas, `/hacer`, engram, estado al iniciar)
+manteniendo el relevo de cuatro agentes. Codex revisa por defecto con `/codex`
+y el revisor en sesión es solo un chequeo previo (`AGENTS.md` §16).
+
+### 2026-12-21 — `AGENTS.md` compacto, con numeración estable
+
+La parte propia de `AGENTS.md` se condensa (de 313 a 214 líneas, 21 % menos de
+bytes) sin renumerar §1–§16, porque unos 56 lugares citan esas secciones. Se
+quitan repeticiones con el flujo v2 y dos contradicciones: quién es el
+Escritor, y si Codex se recuerda o corre por defecto. Evidencia:
+
+- Gloaguen et al., [arXiv 2602.11988v3](https://arxiv.org/abs/2602.11988): los
+  archivos de contexto no mejoran en general la tasa de resolución y suben el
+  costo de inferencia más de un 20 % en promedio. Las instrucciones se siguen;
+  las descripciones generales del repositorio no ayudan.
+- [Guía de memoria de Claude Code](https://code.claude.com/docs/en/memory#write-effective-instructions):
+  apuntar a menos de 200 líneas por archivo; los procedimientos de varios pasos,
+  en skills; ante instrucciones en conflicto, Claude puede elegir una
+  arbitrariamente; lo que tiene que imponerse va en configuración.
+
+El bloque generado de base-agente (unas 100 líneas) queda igual: achicarlo
+requiere cambiar Herramientas_de_entorno, que comparten otros proyectos. Codex
+solo lee `AGENTS.md` (no `CLAUDE.md`), así que todo lo que necesita el revisor
+se queda acá.
 
 ## 4. Decisiones superadas (referencia histórica, no vigentes)
 
